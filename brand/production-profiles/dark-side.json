@@ -31,10 +31,11 @@
     "layouts": {
       "board": 3,
       "split": 2,
-      "type": 2,
-      "full": 1,
-      "blur": 1,
-      "parallax": 1
+      "full": 2,
+      "pan": 2,
+      "parallax": 1,
+      "type": 1,
+      "blur": 0
     },
     "board": true,
     "captions": {
@@ -50,7 +51,19 @@
       "particles": "none",
       "flash": false
     },
-    "endcard": 2.4,
-    "type_style": "type"
+    "type_style": "type",
+    "max_hold": 4.0,
+    "depth": 0.9,
+    "climax": {
+      "rays": false,
+      "letterbox": true,
+      "montage": 0.9
+    },
+    "text_max": 2,
+    "closing": {
+      "min": 4.0,
+      "max": 5.2,
+      "logo_only": 2.2
+    }
   }
 }

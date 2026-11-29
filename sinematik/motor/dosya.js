@@ -396,6 +396,7 @@ function trOf(i) { // sahneye giriş geçişi: sahnenin kendi ayarı > profil (L
 function renderFrame(f) {
   const t = f / FORMAT.fps; let i = 0; while (i < SPC.length - 1 && t >= SPC[i + 1].t - trOf(i + 1).dur / 2) i++;
   const TRi = trOf(i), inT = i > 0 && t < SPC[i].t + TRi.dur / 2; let cam;
+  if (typeof OCC !== 'undefined') OCC = [];   // altyazı doluluk kaydı her karede sıfırlanır (çekim sahneleri yeniden doldurur)
   out.setTransform(1, 0, 0, 1, 0, 0); out.globalCompositeOperation = 'source-over'; out.globalAlpha = 1; out.fillStyle = '#000'; out.fillRect(0, 0, FORMAT.w, FORMAT.h);
   if (!inT) cam = renderSpace(out, t, SPC[i], f);
   else {

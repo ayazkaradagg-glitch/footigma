@@ -3,6 +3,12 @@
 BASLIK = 'Istanbul 2005: Liverpool 3-0 down at half-time'
 MIL, LIV, GOLD = '#FB090B', '#C8102E', '#C9A66B'
 HIGHLIGHT = ['Dudek', 'Shevchenko', 'Pirlo', 'Grobbelaar', 'Carragher']
+IMGINFO = {  # görsel-cümle kontrolü: kim / ne / ne zaman (kaynaklar README'de)
+    'gerrard': 'Steven Gerrard, Liverpool captain, 2005', 'gerrard2': 'Steven Gerrard heads goal, Liverpool v Milan, Istanbul 2005',
+    'ataturk': 'Atatürk Olympic Stadium, Istanbul, Champions League final 2005', 'maldini': 'Paolo Maldini, Milan', 'crespo': 'Hernán Crespo, striker, 2005',
+    'smicer': 'Vladimír Šmicer, Liverpool, 2005', 'alonso': 'Xabi Alonso, Liverpool, penalty rebound 2005', 'dudek': 'Jerzy Dudek, Liverpool goalkeeper, extra time saves 2005',
+    'shevchenko': 'Andriy Shevchenko, Milan, 2005', 'carragher': 'Jamie Carragher, Liverpool', 'grobbelaar': 'Bruce Grobbelaar, Liverpool goalkeeper, 1984 European Cup final',
+    'pirlo': 'Andrea Pirlo, Milan', 'trophy': 'Liverpool champions of Europe, trophy celebration, Istanbul 2005'}
 
 # 1) Kanca: tam ekran net yüz + büyük başlık; skor tabelası devre arasını gösterir
 SH('full', 'Liverpool were 3-0 down', img='gerrard', move='in', lead=0, items=[
@@ -18,7 +24,7 @@ SH('blur', 'Istanbul, May 2005.', img='ataturk', move='left', items=[
 SH('split', 'Paolo Maldini scored', img='maldini', img2='crespo', colors=[MIL, '#111111'],
    labels=["Maldini · 1'", "Crespo · 39' 44'"])
 # 4) Dip noktası: sade tipografi
-SH('type', 'It was over.', tr='cut', items=[
+SH('type', 'It was over.', img='crespo', about='Milan 3-0 Liverpool half-time Crespo', tr='cut', items=[
     K('It was over', 'IT WAS OVER.', 170, style='fade'),
     K('Until it', 'UNTIL IT\nWASN’T', 150, color=GOLD),
 ])
@@ -35,12 +41,12 @@ SH('full', 'Then Xabi', img='alonso', move='in', peak=True, items=[
     LT('Then Xabi', 'Xabi Alonso', sub='PENALTY SAVED · REBOUND'),
     G('score', 'smashed in the rebound', home='MIL', away='LIV', score='3-3', prev='3-2', minute="60'", event='GOAL', colors=[MIL, LIV]),
 ])
-SH('type', 'Three goals in six minutes', items=[
+SH('type', 'Three goals in six minutes', img='alonso', about='Liverpool 3-3 Milan Alonso Gerrard Šmicer', items=[
     N('Three goals', 0, 6, suffix=' MIN', sub='THREE GOALS', dur=1.3),
     K('3-3', '*3-3*', 230, style='stamp'),
 ])
 # 8) İkinci perde
-SH('type', 'But the real miracle', bg=['#050505', '#2A0B0D'], items=[K('But the real miracle', 'THE REAL\nMIRACLE?', 170, style='rise')])
+SH('type', 'But the real miracle', img='dudek', about='Jerzy Dudek extra time', bg=['#050505', '#2A0B0D'], items=[K('But the real miracle', 'THE REAL\nMIRACLE?', 170, style='rise')])
 SH('split', 'In extra time, Jerzy Dudek', img='dudek', img2='shevchenko', colors=[LIV, MIL],
    labels=['Jerzy Dudek', 'Andriy Shevchenko'], move='in', items=[K('twice, from point-blank', 'DOUBLE SAVE', 130, slot='top', style='stamp')])
 # 9) Penaltılar: izleyiciye soru
@@ -60,9 +66,5 @@ SH('full', 'Liverpool were champions', img='trophy', move='in', peak=True, items
     LT('Liverpool were champions', 'Istanbul · 25 May 2005', sub='3-3 · LIVERPOOL WIN 3-2 ON PENS'),
     K('champions of Europe', 'CHAMPIONS\nOF EUROPE', 150),
 ])
-# 11) Kapanış repliği + soru (slogan kartı motor tarafından eklenir)
+# 11) Kapanış repliği; slogan + soru motorun kapanış kartında (4-5 sn), storyboard'a yazılmaz
 SH('type', 'Half-time is not full-time.', items=[K('Half-time is not', 'HALF-TIME IS NOT\n*FULL-TIME*', 150, style='rise')])
-SH('type', 'Every legend hides', items=[
-    K('Every legend hides', 'EVERY LEGEND\nHIDES A STORY', 110, color=GOLD, style='fade'),
-    K('Luck or genius', 'LUCK OR\n*GENIUS?*', 170),
-])

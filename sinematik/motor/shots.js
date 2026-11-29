@@ -32,6 +32,34 @@ function cover(ctx, src, bx, by, bw, bh, f = [.5, .4], zoom = 1, dx = 0, dy = 0,
   x = Math.min(bx, Math.max(bx + bw - dw, x)); y = Math.min(by, Math.max(by + bh - dh, y));
   ctx.drawImage(src, x, y, dw, dh);
 }
+function softImg(k, sc) { // alan derinliği için hafif bulanık arka katman
+  const src = gradedImg(k, sc); if (!src) return null; const key = `soft|${k}|${sc.color === false}`; if (C_[key]) return C_[key];
+  const s = Math.min(1, 1000 / Math.max(src.width, src.height)); return C_[key] = mk(Math.round(src.width * s), Math.round(src.height * s), (c, w, h) => { c.filter = 'blur(2.2px) brightness(.86)'; c.drawImage(src, 0, 0, w, h); });
+}
+let LAYER = null; function layerCtx() { if (!LAYER) LAYER = mk(FORMAT.w, FORMAT.h, () => {}); const c = LAYER.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, FORMAT.w, FORMAT.h); return c; }
+let OCC = [];   // bu karede ekranda yer kaplayan öğeler [x0,y0,x1,y1] (0-1): altyazı bunlarla çakışmayan yere yerleşir
+function occ(x0, y0, x1, y1) { OCC.push([x0 / FORMAT.w, y0 / FORMAT.h, x1 / FORMAT.w, y1 / FORMAT.h]); }
+function segOf(sc, t) {
+  if (!sc.segs || !sc.segs.length) return { img: sc.img, f: sc.f1, z: 1, move: sc.move, t0: sc.t, t1: sc.t1, k: 0 };
+  let k = 0; for (let i = 0; i < sc.segs.length; i++) if (t >= sc.segs[i].t) k = i; const s = sc.segs[k];
+  return { img: s.img, f: s.f || sc.f1, z: s.z || 1, move: s.move || sc.move, t0: s.t, t1: sc.segs[k + 1] ? sc.segs[k + 1].t : sc.t1, k };
+}
+// 2.5D derinlik: arka katman (yumuşak, ters yöne kayar) + özne katmanı (net, odak çevresinde yumuşak maske, daha çok yaklaşır)
+function depthDraw(ctx, k, sc, f, K, u, W, H, ty = .42) {
+  const sharp = gradedImg(k, sc), soft = softImg(k, sc); if (!sharp) return; const d = (LK.depth != null ? LK.depth : 1);
+  cover(ctx, soft, 0, 0, W, H, f, K.z * 1.04, -K.dx * 1.5 - .014 * d * (u - .5), K.dy * 1.3, ty);
+  ctx.fillStyle = `rgba(0,0,0,${.1 * d})`; ctx.fillRect(0, 0, W, H);
+  const lc = layerCtx(); cover(lc, sharp, 0, 0, W, H, f, K.z * 1.04 * (1 + .03 * d * u), K.dx * .5 + .007 * d * (u - .5), K.dy * .5, ty);
+  const cx = W / 2, cy = H * ty, g = lc.createRadialGradient(cx, cy, W * .22, cx, cy, W * .78); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.62, 'rgba(0,0,0,.92)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  lc.globalCompositeOperation = 'destination-in'; lc.fillStyle = g; lc.fillRect(0, 0, W, H); ctx.drawImage(LAYER, 0, 0);
+}
+function panDraw(ctx, k, sc, f, K, u, W, H) { // yatay görsel: tam yükseklik, görselin bir ucundan öbür ucuna belgesel taraması
+  const src = gradedImg(k, sc); if (!src) return; const s = H / src.height * (1.06 + (K.z - 1) * .6), dw = src.width * s, dh = src.height * s, tr = dw - W;
+  if (tr < W * .15) return depthDraw(ctx, k, sc, f, K, u, W, H);
+  const dir = sc.move === 'right' ? 1 : sc.move === 'left' ? -1 : (sc.i % 2 ? 1 : -1), c = clamp(f[0], .2, .8), a = clamp(c - .3, 0, 1), b = clamp(c + .3, 0, 1), e = u * .7 + smooth(u) * .3;
+  const fr = dir > 0 ? lerp(a, b, e) : lerp(b, a, e), x = -tr * fr, y = Math.min(0, Math.max(H - dh, H * .42 - f[1] * dh));
+  ctx.drawImage(src, x, y, dw, dh);
+}
 function contain(src, bw, bh) { const s = Math.min(bw / src.width, bh / src.height); return [src.width * s, src.height * s]; }
 function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function hexA(c, a) { if (!c || c[0] !== '#') return c; const n = c.length === 4 ? c.slice(1).split('').map(x => parseInt(x + x, 16)) : [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return `rgba(${n[0]},${n[1]},${n[2]},${a})`; }
@@ -77,21 +105,29 @@ function revealMask(ctx, sc, t, W, H) { // görselin ekrana gelişi: wipe / iris
   ctx.clip(); return true;
 }
 function drawShot(ctx, t, sc) {
-  const W = FORMAT.w, H = FORMAT.h, dur = Math.max(.5, (sc.t1 || sc.t + 4) - sc.t), u = clamp((t - sc.t) / dur), K = kb(sc, u), L = sc.layout;
+  const W = FORMAT.w, H = FORMAT.h, S = segOf(sc, t), dur = Math.max(.5, (S.t1 || S.t0 + 4) - S.t0), u = clamp((t - S.t0) / dur), L = sc.layout;
+  const K = kb(Object.assign({}, sc, { move: S.move }), u); K.z *= S.z; if (S.k > 0) K.z *= 1 + .05 * (1 - easeOut(clamp((t - S.t0) / .25)));   // kadraj değişiminde kısa itiş
+  OCC = [];
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  const pk = sc.pk != null ? sc.pk : sc.t, ip = t - pk;
+  if (sc.climax && ip > 0 && ip < .32) { const R = rng(Math.floor(t * 60) + 3), m = 14 * (1 - ip / .32); ctx.translate((R() - .5) * m, (R() - .5) * m); }   // darbe sarsıntısı
   ctx.save(); revealMask(ctx, sc, t, W, H);
   if (L === 'full') {
-    const src = gradedImg(sc.img, sc); if (src) { const lowres = Math.min(src.width, src.height) < 700; if (lowres) WARN.add('düşük çözünürlüklü görsel tam ekranda: ' + sc.img);
-      cover(ctx, src, 0, 0, W, H, sc.f1 || [.5, .4], K.z, K.dx, K.dy); } else bgGradient(ctx, sc, t);
+    const src = gradedImg(S.img, sc); if (src) { if (Math.min(src.width, src.height) < 700) WARN.add('düşük çözünürlüklü görsel tam ekranda: ' + S.img);
+      depthDraw(ctx, S.img, sc, S.f || [.5, .4], K, u, W, H); } else bgGradient(ctx, sc, t);
+    scrims(ctx, .45, .8);
+  } else if (L === 'pan') {
+    if (gradedImg(S.img, sc)) panDraw(ctx, S.img, sc, S.f || [.5, .4], K, u, W, H); else bgGradient(ctx, sc, t);
     scrims(ctx, .45, .8);
   } else if (L === 'blur' || L === 'parallax') {
-    const bgk = L === 'parallax' && sc.img2 ? sc.img2 : sc.img, bsrc = blurImg(bgk, sc, L === 'parallax' ? .42 : .5), src = gradedImg(sc.img, sc);
-    if (bsrc) { const p = L === 'parallax' ? 2.2 : 1; cover(ctx, bsrc, 0, 0, W, H, [.5, .5], 1.25 + (K.z - 1) * p, K.dx * p * 1.5, K.dy * p); } else bgGradient(ctx, sc, t);
+    const bgk = L === 'parallax' && sc.img2 ? sc.img2 : S.img, bsrc = L === 'parallax' ? softImg(bgk, sc) : blurImg(bgk, sc, .5), src = gradedImg(S.img, sc);
+    if (bsrc) { const p = L === 'parallax' ? 2.2 : 1; cover(ctx, bsrc, 0, 0, W, H, [.5, .5], (L === 'parallax' ? 1.18 : 1.25) + (K.z - 1) * p, K.dx * p * 1.5 - (L === 'parallax' ? .03 * (u - .5) : 0), K.dy * p);
+      if (L === 'parallax') { ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.fillRect(0, 0, W, H); } } else bgGradient(ctx, sc, t);
     if (src) {
       const maxH = H * (L === 'parallax' ? .56 : .6), [cw, ch] = contain(src, W * (L === 'parallax' ? .86 : .94), maxH), zf = L === 'parallax' ? 1 + (K.z - 1) * .5 : K.z * .985 + .015;
       const cx = W / 2 - (L === 'parallax' ? K.dx * W * .6 : 0), cy = H * .41 - (L === 'parallax' ? K.dy * H * .4 : 0);
-      if (Math.min(src.width, src.height) < 500) WARN.add('çok küçük görsel: ' + sc.img);
-      photoCard(ctx, src, cx, cy, cw * zf, ch * zf, L === 'parallax' ? lerp(-.012, .012, u) : 0);
+      if (Math.min(src.width, src.height) < 500) WARN.add('çok küçük görsel: ' + S.img);
+      photoCard(ctx, src, cx + (L === 'parallax' ? W * .035 * (u - .5) : 0), cy, cw * zf, ch * zf, L === 'parallax' ? lerp(-.015, .015, u) : 0);
       if (L === 'parallax') drawLightLayer(ctx, t, sc, 1.6);
     }
     scrims(ctx, .35, .6);
@@ -107,17 +143,36 @@ function drawShot(ctx, t, sc) {
     [[lab[0], hh - 40, c[0], 0], [lab[1], hh + 110, c[1], 1]].forEach(([s, y, col, i]) => { if (!s) return; const a = clamp((t - sc.t - .25 - i * .12) / .35); if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; const fs = fitFont(ctx, s.toUpperCase(), 700, 84, COND, W * .58); /* VS rozetiyle çakışmasın */ ctx.fillStyle = col; ctx.fillRect(W * .07, y - fs * .82, 14, fs * .9); ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 20; ctx.fillStyle = '#fff'; ctx.fillText(s.toUpperCase(), W * .07 + 34, y); ctx.restore(); });
     const vs = clamp((t - sc.t - .35) / .4); if (vs > 0) { ctx.save(); ctx.translate(W * .78, hh); ctx.scale(backOut(vs), backOut(vs)); ctx.fillStyle = '#0B0B0B'; ctx.beginPath(); ctx.arc(0, 0, 78, 0, TAU); ctx.fill(); ctx.strokeStyle = GOLD; ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = GOLD; ctx.font = `700 70px ${COND}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('VS', 0, 4); ctx.restore(); }
     scrims(ctx, .25, .55);
-  } else { // type: tipografi sahnesi (görsel varsa koyu bulanık arka plan)
-    if (sc.img) { const b = blurImg(sc.img, sc, .32); cover(ctx, b, 0, 0, W, H, [.5, .5], 1.3 + (K.z - 1) * 2, K.dx * 2, 0); const g = ctx.createRadialGradient(W / 2, H * .45, W * .2, W / 2, H / 2, H * .7); g.addColorStop(0, 'rgba(0,0,0,.15)'); g.addColorStop(1, 'rgba(0,0,0,.7)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-    else bgGradient(ctx, sc, t);
+  } else { // type: görsel varsa üst %62'de net ve hareketli görsel, yazı görselin alt kenarında; görsel yoksa hareketli grafik zemin
+    bgGradient(ctx, sc, t);
+    if (S.img && gradedImg(S.img, sc)) {
+      const hh = H * .62; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, hh); ctx.clip(); depthDraw(ctx, S.img, sc, S.f || [.5, .4], K, u, W, hh, .45); ctx.restore();
+      const c = sc.bg || LK.bg || ['#070707', '#1A1A1A'], g = ctx.createLinearGradient(0, hh * .55, 0, hh + 2); g.addColorStop(0, hexA(c[0], 0)); g.addColorStop(1, c[0]); ctx.fillStyle = g; ctx.fillRect(0, hh * .55, W, hh * .45 + 2);
+      scrims(ctx, .4, 0);
+    } else drawGfxBackdrop(ctx, t, sc);
   }
   ctx.restore();
+  if (sc.climax) climaxFx(ctx, t, sc);
   // öğeler
   for (const o of OBJECTS) if (o.space === 'shot' && o.sc === sc.i && t >= o.t0 - .02 && t <= (o.t1 || 1e9) + .3) SDRAW[o.type](ctx, o, t, sc);
   drawParticles(ctx, t, sc);
   return { x: 0, y: 0, z: 1 };
 }
 
+function drawGfxBackdrop(ctx, t, sc) { // yalnızca yazı sahneleri: boş ekran yerine yavaş hareket eden yayın grafiği zemini
+  const W = FORMAT.w, H = FORMAT.h, c = sc.colors || [ACC(), '#ffffff']; ctx.save(); ctx.globalAlpha = .12; ctx.strokeStyle = c[0]; ctx.lineWidth = 3;
+  for (let i = -6; i < 14; i++) { const x = ((i * 140 + t * 40) % (W + 600)) - 300; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + H * .35, H); ctx.stroke(); }
+  ctx.globalAlpha = .08; ctx.fillStyle = c[0]; ctx.beginPath(); ctx.arc(W * .5, H * .44, W * (.42 + .02 * Math.sin(t * 1.3)), 0, TAU); ctx.fill(); ctx.restore();
+}
+function climaxFx(ctx, t, sc) { // hikâyenin zirvesi: sinema bantları, renk patlaması, ışık huzmeleri, şok dalgası
+  const W = FORMAT.w, H = FORMAT.h, cl = LK.climax || {}, pk = sc.pk != null ? sc.pk : sc.t, ip = t - pk, a = easeOut(clamp((t - sc.t) / .45));
+  if (ip < 0) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = `rgba(128,128,128,${.75 * a})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }   // zirveden önce soluk renk
+  else if (ip < .5) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = `rgba(128,128,128,${.75 * (1 - ip / .5)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  if (cl.rays !== false && ip > -.2) { const e = clamp((ip + .2) / .6), cx = W / 2, cy = H * .36; ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.translate(cx, cy); ctx.rotate(t * .12);
+    for (let i = 0; i < 16; i++) { ctx.rotate(TAU / 16); const g = ctx.createLinearGradient(0, 0, 0, -H * .7); g.addColorStop(0, `rgba(255,214,140,${.16 * e})`); g.addColorStop(1, 'rgba(255,214,140,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-70, -H * .7); ctx.lineTo(70, -H * .7); ctx.lineTo(10, 0); ctx.fill(); } ctx.restore(); }
+  if (ip > 0 && ip < .9) { const e = easeOut(ip / .9); ctx.save(); ctx.strokeStyle = `rgba(242,212,150,${.85 * (1 - e)})`; ctx.lineWidth = 18 * (1 - e) + 2; ctx.beginPath(); ctx.arc(W / 2, H * .4, W * (.08 + .9 * e), 0, TAU); ctx.stroke(); ctx.restore(); }
+  if (cl.letterbox !== false) { const bh = H * .055 * a; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bh); ctx.fillRect(0, H - bh, W, bh); }
+}
 // ---------------- atmosfer: ışık sızıntısı, parçacıklar, flaş ----------------
 function drawLightLayer(ctx, t, sc, k = 1) {
   const W = FORMAT.w, H = FORMAT.h, a = (LK.overlays && LK.overlays.leaks) || 0; if (a <= 0) return;
@@ -130,13 +185,14 @@ function drawParticles(ctx, t, sc) {
   const W = FORMAT.w, H = FORMAT.h, ov = LK.overlays || {}, kind = sc.fx || ov.particles || 'none', lt = t - (sc.pk != null ? sc.pk : sc.t);
   drawLightLayer(ctx, t, sc);
   if (kind === 'dust') { ctx.save(); ctx.globalCompositeOperation = 'screen'; for (const d of PART.slice(0, 40)) { const x = ((d.x + t * .004 * (d.v - .5)) % 1 + 1) % 1 * W, y = ((d.y - t * .006 * (.4 + d.v)) % 1 + 1) % 1 * H, r = 2 + d.s * 4, a = .12 + .18 * (Math.sin(t * 1.2 + d.p) + 1) / 2; ctx.fillStyle = `rgba(255,236,200,${a})`; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); } ctx.restore(); }
-  if ((kind === 'confetti' || kind === 'sparks') && sc.peak && lt > .15 && lt < 3.2) { // yalnızca zirve sahnelerinde
+  const LIFE = sc.climax ? 4.6 : 3.2;
+  for (let pass = 0; pass < (sc.climax ? 2 : 1); pass++) if ((kind === 'confetti' || kind === 'sparks') && sc.peak && lt - pass * .5 > .15 && lt - pass * .5 < LIFE) { // yalnızca zirve sahnelerinde
     ctx.save(); const cols = kind === 'confetti' ? [GOLD, '#FFFFFF', (sc.colors && sc.colors[0]) || '#C8102E'] : ['#FFE7A8', '#FFFFFF', GOLD];
-    for (const d of PART) { const tt = lt - .15 - d.v * .4; if (tt < 0) continue; const x = W * (.5 + (d.x - .5) * 1.4 * Math.min(1, tt * 1.8)), y = H * .38 - H * .25 * Math.sin(Math.min(1, tt * 1.6) * Math.PI / 2) * (d.s + .3) + H * .32 * tt * tt * (.6 + d.v), a = clamp(1 - tt / 3);
+    for (const d of PART) { const tt = lt - pass * .5 - .15 - d.v * .4; if (tt < 0) continue; const dx = pass ? 1 - d.x : d.x, x = W * (.5 + (dx - .5) * 1.4 * Math.min(1, tt * 1.8)), y = H * .38 - H * .25 * Math.sin(Math.min(1, tt * 1.6) * Math.PI / 2) * (d.s + .3) + H * .32 * tt * tt * (.6 + d.v) * (sc.climax ? .7 : 1), a = clamp(1 - tt / (LIFE - .2));
       ctx.globalAlpha = a; ctx.fillStyle = cols[(d.c * cols.length) | 0]; ctx.save(); ctx.translate(x, y); ctx.rotate(d.p + tt * 6 * (d.v - .5)); if (kind === 'confetti') ctx.fillRect(-7, -3, 14, 6); else { ctx.beginPath(); ctx.arc(0, 0, 2.5 + d.s * 3, 0, TAU); ctx.fill(); } ctx.restore(); }
     ctx.restore();
   }
-  if (sc.peak && ov.flash && lt >= 0 && lt < .35) { ctx.save(); ctx.fillStyle = `rgba(255,248,230,${.55 * (1 - lt / .35) ** 2})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  if (sc.peak && (ov.flash || sc.climax) && lt >= 0 && lt < .35) { ctx.save(); ctx.fillStyle = `rgba(255,248,230,${.55 * (1 - lt / .35) ** 2})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
 }
 
 // ---------------- dinamik tipografi ----------------
@@ -158,17 +214,20 @@ function kText(ctx, o, t, sc) {
     ctx.translate(W / 2, y + dy); ctx.rotate(r); ctx.scale(k, k);
     let txt = s; if (st === 'type') { const n = Math.floor(clamp((t - o.t0) / Math.min(.9, .045 * s.length)) * s.length); txt = s.slice(0, n); }
     if (sc.layout !== 'type' || o.box) { ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = fs * .35; }
+    if (sc.climax) { ctx.shadowColor = 'rgba(255,200,110,.85)'; ctx.shadowBlur = fs * .45; }
     ctx.lineWidth = fs * .07; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.strokeText(txt.replace(/\*/g, ''), 0, 0);
     drawRichLine(ctx, txt, 0, 0, o.color || '#F7F4EC', acc);
     if (st === 'stamp') { ctx.shadowColor = 'transparent'; const tw = ctx.measureText(txt.replace(/\*/g, '')).width; ctx.strokeStyle = o.color || acc; ctx.lineWidth = fs * .06; ctx.strokeRect(-tw / 2 - fs * .25, -fs * .62, tw + fs * .5, fs * 1.2); }
     ctx.restore();
   });
+  { let mw = 0; for (const s of lines) mw = Math.max(mw, ctx.measureText(s.replace(/\*/g, '')).width); occ(W / 2 - mw / 2 - 20, y0 - fs * .62, W / 2 + mw / 2 + 20, y0 + (lines.length - 1) * lh * (fs / size) + fs * .62 + (o.sub ? size * .4 : 0)); }
   if (o.sub) { const u = clamp((t - o.t0 - .25) / .3); if (u > 0) { ctx.globalAlpha = a * u; ctx.font = `600 ${Math.round(size * .26)}px ${MONO}`; ctx.letterSpacing = (size * .05) + 'px'; ctx.fillStyle = acc; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 16; ctx.fillText(o.sub, W / 2, y0 + lines.length * lh * (fs / size) - lh * .2); } }
   ctx.restore();
 }
 function nText(ctx, o, t, sc) { // sayaç
-  const a = lifeA(o, t); if (a <= 0) return; const W = FORMAT.w, u = clamp((t - o.t0) / (o.dur || 1.2)), v = lerp(o.frm, o.to, easeOut(u)), size = o.size || 260, y = slotY(o);
-  const s = (o.prefix || '') + v.toFixed(o.dec || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (o.suffix || ''), pop = u >= 1 ? 1 + .08 * (1 - clamp((t - o.t0 - (o.dur || 1.2)) / .25)) : 1;
+  const a = lifeA(o, t); if (a <= 0) return; const W = FORMAT.w, roll = o.roll !== false, u = roll ? clamp((t - o.t0) / (o.dur || 1.2)) : 1, v = roll ? lerp(o.frm, o.to, easeOut(u)) : o.to, size = o.size || 260, y = slotY(o);
+  const s = (o.prefix || '') + v.toFixed(o.dec || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (o.suffix || ''), pop = roll ? (u >= 1 ? 1 + .08 * (1 - clamp((t - o.t0 - (o.dur || 1.2)) / .25)) : 1) : lerp(1.3, 1, backOut(clamp((t - o.t0) / .35)));
+  occ(W * .07, y - size * .62, W * .93, y + size * (o.sub ? .9 : .62));
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const fs = fitFont(ctx, s, 700, size, COND, W * .86); ctx.translate(W / 2, y); ctx.scale(pop, pop);
   ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = fs * .3; ctx.fillStyle = o.color || '#F7F4EC'; ctx.fillText(s, 0, 0);
   if (o.sub) { ctx.font = `600 ${Math.round(fs * .17)}px ${MONO}`; ctx.letterSpacing = (fs * .03) + 'px'; ctx.fillStyle = ACC(); ctx.fillText(o.sub, 0, fs * .66); }
@@ -177,7 +236,7 @@ function nText(ctx, o, t, sc) { // sayaç
 function lowerThird(ctx, o, t, sc) { // isim bandı
   const a = lifeA(o, t); if (a <= 0) return; const W = FORMAT.w, H = FORMAT.h, y = H * (o.y != null ? o.y : .655), x = W * .07, u = easeOut(clamp((t - o.t0) / .45)), col = o.color || ACC();
   ctx.save(); ctx.globalAlpha = a; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-  const fs = fitFont(ctx, o.name.toUpperCase(), 700, o.size || 66, COND, W * .74), w1 = ctx.measureText(o.name.toUpperCase()).width;
+  const fs = fitFont(ctx, o.name.toUpperCase(), 700, o.size || 66, COND, W * .74), w1 = ctx.measureText(o.name.toUpperCase()).width; occ(x, y - fs * 1.05, x + w1 + fs, y + fs * (o.sub ? 1.4 : .3));
   ctx.fillStyle = 'rgba(8,8,8,.78)'; ctx.fillRect(x, y - fs * 1.02, (w1 + fs * .9) * u, fs * 1.28); ctx.fillStyle = col; ctx.fillRect(x, y - fs * 1.02, 10, fs * 1.28 * u);
   ctx.save(); ctx.beginPath(); ctx.rect(x, y - fs * 1.1, (w1 + fs * .9) * u, fs * 1.5); ctx.clip(); ctx.fillStyle = '#FFFFFF'; ctx.fillText(o.name.toUpperCase(), x + fs * .45, y); ctx.restore();
   if (o.sub) { const v = clamp((t - o.t0 - .25) / .3); ctx.globalAlpha = a * v; const ss = fitFont(ctx, o.sub, 600, Math.max(36, Math.round(fs * .55)), MONO, W * .8); ctx.letterSpacing = (ss * .08) + 'px'; const w2 = ctx.measureText(o.sub).width; ctx.fillStyle = col; ctx.fillRect(x, y + fs * .3, w2 + ss * .9, ss * 1.5); ctx.fillStyle = '#0B0B0B'; ctx.fillText(o.sub, x + ss * .45, y + fs * .3 + ss * 1.08); }
@@ -292,8 +351,31 @@ function gTransfer(ctx, o, t) {
   if (o.year) { ctx.globalAlpha = a; ctx.font = `600 36px ${MONO}`; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText(String(o.year), W / 2, y + 220); }
   ctx.restore();
 }
-const GKIND = { score: gScore, clock: gClock, versus: gVersus, stats: gStats, career: gCareer, timeline: gCareer, trophy: gTrophy, player: gPlayer, tactic: gTactic, transfer: gTransfer };
-const SDRAW = { k: kText, num: nText, lt: lowerThird, g: (ctx, o, t, sc) => (GKIND[o.kind] || (() => WARN.add('bilinmeyen grafik: ' + o.kind)))(ctx, o, t, sc) };
+function gTable(ctx, o, t) { // lig tablosu: rows=[[sıra, takım, puan], ...], hl = vurgulanan satır, frm = vurgulanan satırın başladığı sıra (hareket)
+  const W = FORMAT.w, y = slotY(o, 'mid'), a = lifeA(o, t); if (a <= 0) return; const R = o.rows || [], rh = 82, w = W * .84, top = y - R.length * rh / 2, hl = o.hl != null ? o.hl : -1;
+  ctx.save(); ctx.globalAlpha = a; ctx.textBaseline = 'middle';
+  if (o.title) { ctx.font = `600 34px ${MONO}`; ctx.letterSpacing = '5px'; ctx.textAlign = 'left'; ctx.fillStyle = ACC(); ctx.fillText(o.title.toUpperCase(), W / 2 - w / 2, top - 46); ctx.letterSpacing = '0px'; }
+  R.forEach((r, i) => { const e = easeOut(clamp((t - o.t0 - i * .07) / .4)); let yy = top + i * rh;
+    if (i === hl && o.frm != null) yy = lerp(top + (o.frm - (R[0][0] || 1)) * rh, yy, easeInOut(clamp((t - o.t0 - .6) / 1.0)));
+    const x = W / 2 - w / 2 + (1 - e) * 60; ctx.globalAlpha = a * e; ctx.fillStyle = i === hl ? hexA(ACC(), .92) : (i % 2 ? 'rgba(20,20,22,.86)' : 'rgba(30,30,34,.86)'); ctx.fillRect(x, yy, w, rh - 6);
+    ctx.fillStyle = i === hl ? '#0B0B0B' : '#fff'; ctx.font = `700 44px ${COND}`; ctx.textAlign = 'left'; ctx.fillText(String(r[0]), x + 24, yy + rh / 2 - 2); fitFont(ctx, String(r[1]).toUpperCase(), 700, 44, COND, w * .6); ctx.fillText(String(r[1]).toUpperCase(), x + 110, yy + rh / 2 - 2);
+    if (r[2] != null) { ctx.font = `700 44px ${COND}`; ctx.textAlign = 'right'; ctx.fillText(String(r[2]), x + w - 24, yy + rh / 2 - 2); } });
+  ctx.restore();
+}
+function gStreak(ctx, o, t) { // seri: n kutu sırayla yanar (ör. 11 maç üst üste); sayı yalnızca seri tamamlanınca yazılır
+  const W = FORMAT.w, y = slotY(o, 'mid'), a = lifeA(o, t); if (a <= 0) return; const n = o.n || 5, per = Math.min(6, n), rows = Math.ceil(n / per), s = Math.min(120, W * .8 / per - 18), dur = o.dur || Math.min(1.8, .14 * n);
+  ctx.save(); ctx.globalAlpha = a; const x0 = W / 2 - (per * (s + 18) - 18) / 2, y0 = y - rows * (s + 18) / 2;
+  for (let i = 0; i < n; i++) { const r = Math.floor(i / per), c = i % per, on = clamp((t - o.t0 - .2 - i * dur / n) / .15), x = x0 + c * (s + 18), yy = y0 + r * (s + 18);
+    ctx.fillStyle = 'rgba(255,255,255,.1)'; rrect(ctx, x, yy, s, s, 14); ctx.fill(); if (on > 0) { ctx.save(); ctx.translate(x + s / 2, yy + s / 2); ctx.scale(lerp(1.3, 1, easeOut(on)), lerp(1.3, 1, easeOut(on))); ctx.fillStyle = ACC(); ctx.globalAlpha *= on; rrect(ctx, -s / 2, -s / 2, s, s, 14); ctx.fill(); ctx.fillStyle = '#0B0B0B'; ctx.beginPath(); ctx.arc(0, 0, s * .22, 0, TAU); ctx.fill(); ctx.restore(); } }
+  const done = clamp((t - o.t0 - .25 - dur) / .3); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 20;
+  if (done > 0) { ctx.globalAlpha = a * done; ctx.fillStyle = '#fff'; fitFont(ctx, (o.label || String(n)).toUpperCase(), 700, 120, COND, W * .86); ctx.fillText((o.label || String(n)).toUpperCase(), W / 2, y0 - 90); }
+  if (o.sub) { ctx.globalAlpha = a * clamp((t - o.t0 - .3) / .3); ctx.font = `600 32px ${MONO}`; ctx.letterSpacing = '4px'; ctx.fillStyle = ACC(); ctx.fillText(o.sub, W / 2, y0 + rows * (s + 18) + 40); }
+  ctx.restore();
+}
+const GKIND = { table: gTable, streak: gStreak, score: gScore, clock: gClock, versus: gVersus, stats: gStats, career: gCareer, timeline: gCareer, trophy: gTrophy, player: gPlayer, tactic: gTactic, transfer: gTransfer };
+const GBOX = { score: [-.065, .085], clock: [-.15, .19], versus: [-.16, .16], stats: [-.2, .2], career: [-.1, .1], timeline: [-.1, .1], trophy: [-.21, .2], player: [-.13, .13], tactic: [-.24, .23], transfer: [-.2, .14], table: [-.2, .2], streak: [-.12, .14] };
+const SDRAW = { k: kText, num: nText, lt: lowerThird, g: (ctx, o, t, sc) => { const b = GBOX[o.kind] || [-.15, .15], y = slotY(o, o.kind === 'score' ? 'score' : 'mid'); if (lifeA(o, t) > 0) occ(FORMAT.w * .05, y + b[0] * FORMAT.h, FORMAT.w * .95, y + b[1] * FORMAT.h);
+  (GKIND[o.kind] || (() => WARN.add('bilinmeyen grafik: ' + o.kind)))(ctx, o, t, sc); } };
 
 // ---------------- altyazı ----------------
 function drawCaptions(ctx, t) {
@@ -304,7 +386,10 @@ function drawCaptions(ctx, t) {
   ctx.save(); ctx.font = `700 ${fs}px ${COND}`; ctx.letterSpacing = (fs * .015) + 'px';
   const widths = C.lines.map(L => ctx.measureText(up(L.map(w => w.w).join(' '))).width), mw = Math.max(...widths);
   if (mw > maxW) { fs *= maxW / mw; ctx.font = `700 ${fs}px ${COND}`; if (fs < W * .045) WARN.add('altyazı çok uzun: ' + C.lines.map(L => L.map(w => w.w).join(' ')).join(' / ')); }
-  const lh = fs * 1.22, n = C.lines.length, cy = H * SAFE.capY, y0 = cy - (n - 1) * lh / 2, u = clamp((t - C.s + .06) / .14), k = cs.anim === 'pop' ? lerp(.86, 1, backOut(u)) : 1;
+  const lh = fs * 1.22, n = C.lines.length, bh = (n * lh) / H, cands = n > 1 ? [SAFE.capY, .69, .645] : [SAFE.capY, .772, .69, .645];
+  const live = OCC.filter(r => r[2] > .12 && r[0] < .88), hit = cy_ => live.some(r => r[1] < cy_ + bh / 2 + .01 && r[3] > cy_ - bh / 2 - .01);
+  let capY = cands.find(c => !hit(c)); if (capY == null) { capY = SAFE.capY; WARN.add('altyazı yerleşecek boş alan bulamadı (' + t.toFixed(1) + ' sn)'); }
+  const cy = H * capY, y0 = cy - (n - 1) * lh / 2, u = clamp((t - C.s + .06) / .14), k = cs.anim === 'pop' ? lerp(.86, 1, backOut(u)) : 1;
   ctx.globalAlpha = cs.anim === 'fade' ? smooth(u) : clamp(u * 2.5); ctx.translate(W * SAFE.capCx, cy); ctx.scale(k, k); ctx.translate(-W * SAFE.capCx, -cy); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   C.lines.forEach((L, li) => {
     const sp = ctx.measureText(' ').width + fs * .14, ws = L.map(w => ctx.measureText(up(w.w)).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (L.length - 1), y = y0 + li * lh; let x = W * SAFE.capCx - tw / 2;
@@ -323,12 +408,18 @@ function drawBrandBug(ctx, t) {
   if (typeof ENDCARD !== 'undefined' && ENDCARD && t >= ENDCARD.t0) return; const W = FORMAT.w, H = FORMAT.h, a = clamp((t - .4) / .5) * .85; if (a <= 0) return;
   ctx.save(); ctx.globalAlpha = a; ctx.font = `600 ${Math.round(W * .03)}px ${CINZEL}`; ctx.letterSpacing = (W * .006) + 'px'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 12; ctx.fillStyle = GOLD; ctx.fillText('FOOTIGMA', W * .065, H * .072); ctx.restore();
 }
-function drawEndcard(ctx, t) {
-  if (typeof ENDCARD === 'undefined' || !ENDCARD || t < ENDCARD.t0) return; const W = FORMAT.w, H = FORMAT.h, u = clamp((t - ENDCARD.t0) / .4), lg = IMG.__logo;
-  ctx.save(); ctx.globalAlpha = smooth(u); const g = ctx.createRadialGradient(W / 2, H * .42, W * .05, W / 2, H * .5, H * .7); g.addColorStop(0, '#0F2A20'); g.addColorStop(1, '#030605'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  if (lg && lg.naturalWidth) { const s = W * .78 / lg.naturalWidth * (1 + .035 * clamp((t - ENDCARD.t0) / 3)), w = lg.naturalWidth * s, h = lg.naturalHeight * s; ctx.save(); ctx.beginPath(); ctx.arc(W / 2, H * .43, w * .5, 0, TAU); ctx.clip(); ctx.globalCompositeOperation = 'lighten'; ctx.drawImage(lg, W / 2 - w / 2, H * .43 - h / 2, w, h); ctx.restore(); }
-  else { ctx.font = `700 ${W * .1}px ${CINZEL}`; ctx.textAlign = 'center'; ctx.fillStyle = GOLD; ctx.fillText('FOOTIGMA', W / 2, H * .45); }
-  const v = clamp((t - ENDCARD.t0 - .35) / .5); ctx.globalAlpha = smooth(u) * v; ctx.font = `600 ${Math.round(W * .042)}px ${CINZEL}`; ctx.letterSpacing = (W * .008) + 'px'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#E9D3A1'; ctx.fillText((ENDCARD.slogan || 'Every legend hides a story').toUpperCase(), W / 2, H * .72);
+function drawEndcard(ctx, t) { // v1.3: slogan söylendiği an açılır; logo + slogan (kelime kelime) + soru + çağrı; toplam ~4-5 sn
+  if (typeof ENDCARD === 'undefined' || !ENDCARD || t < ENDCARD.t0) return; const E = ENDCARD, W = FORMAT.w, H = FORMAT.h, u = clamp((t - E.t0) / .3), lg = IMG.__logo, acc = ACC();
+  ctx.save(); ctx.globalAlpha = smooth(u); const g = ctx.createRadialGradient(W / 2, H * .36, W * .05, W / 2, H * .5, H * .75); g.addColorStop(0, '#11301F'); g.addColorStop(1, '#030605'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const ly = E.q ? H * .3 : H * .4, lw = W * (E.q ? .6 : .74);
+  if (lg && lg.naturalWidth) { const s = lw / lg.naturalWidth * (1 + .03 * clamp((t - E.t0) / 4)), w = lg.naturalWidth * s, h = lg.naturalHeight * s; ctx.save(); ctx.beginPath(); ctx.arc(W / 2, ly, w * .5, 0, TAU); ctx.clip(); ctx.globalCompositeOperation = 'lighten'; ctx.drawImage(lg, W / 2 - w / 2, ly - h / 2, w, h); ctx.restore(); }
+  else { ctx.font = `700 ${W * .1}px ${CINZEL}`; ctx.textAlign = 'center'; ctx.fillStyle = GOLD; ctx.fillText('FOOTIGMA', W / 2, ly); }
+  const words = (E.slogan || 'Every legend hides a story').toUpperCase().split(' '); ctx.font = `600 ${Math.round(W * .043)}px ${CINZEL}`; ctx.letterSpacing = (W * .007) + 'px'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  const sp = ctx.measureText(' ').width, ws = words.map(w => ctx.measureText(w).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1); let x = W / 2 - tw / 2; const sy = ly + lw * .46;
+  words.forEach((w, i) => { const at = E.say ? E.say[i] : E.t0 + .3 + i * .12, v = clamp((t - at + .05) / .25); ctx.globalAlpha = smooth(u) * v; ctx.fillStyle = '#E9D3A1'; ctx.fillText(w, x, sy + (1 - v) * 10); x += ws[i] + sp; });
+  if (E.q) { const v = clamp((t - (E.qT || E.t0 + 1.5) + .05) / .3); if (v > 0) { ctx.globalAlpha = v; ctx.textAlign = 'center'; ctx.letterSpacing = '0px'; const q = E.q.toUpperCase(), fs = fitFont(ctx, q, 700, Math.round(W * .11), COND, W * .86);
+      ctx.save(); ctx.translate(W / 2, H * .66); ctx.scale(lerp(1.2, 1, backOut(v)), lerp(1.2, 1, backOut(v))); ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 24; ctx.fillStyle = '#FFFFFF'; ctx.fillText(q, 0, 0); ctx.restore();
+      if (E.cta) { const c = clamp((t - (E.qT || 0) - .8) / .3); ctx.globalAlpha = c; ctx.font = `600 ${Math.round(W * .032)}px ${MONO}`; ctx.letterSpacing = (W * .006) + 'px'; const ct = E.cta.toUpperCase().replace(/[.!]$/, ''), cw = ctx.measureText(ct).width; ctx.fillStyle = acc; rrect(ctx, W / 2 - cw / 2 - 30, H * .735 - 34, cw + 60, 68, 34); ctx.fill(); ctx.fillStyle = '#0B0B0B'; ctx.fillText(ct, W / 2, H * .735 + 2); } } }
   ctx.restore();
 }
 // profil renk tonu + vinyet (dünya ve çekim sahnelerinin hepsine)

@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## v1.3 — 29 Kasım 2026: Leicester City 5000-to-1 değerlendirmesi
+Kaynak: kullanıcının Leicester videosu değerlendirmesi. Değişiklikler yalnızca o videoya değil; yönetmen, motor, profiller ve kalite kontrolüne kalıcı.
+
+### Tespit (videodan)
+- Görselli yazı sahnelerinde görsel hep karartılıp bulanıklaştırılıyordu (9-11, 18-20, 29-32, 42-45, 49-55 sn); 3 sahne `blur`.
+- Sayaç 0'dan saydığı için ekranda "5 OF 9", "5 IN A ROW" gibi yanlış ara değerler; skor tabelası seslendirmede geçmeyen 1-2'den başlıyor; "20TH OF 20" söylenmiyor.
+- Hazard fotoğrafı ~9 sn ekranda; slogan hem ayrı sahnede hem logo kartında; kapanış ~7 sn.
+
+### Değişenler
+- `shots.js`: `pan` kompozisyonu; `full`'da 2.5D derinlik (yumuşak arka katman + maskeli net özne katmanı, ters yönlü hareket); görselli `type` (görsel üstte net, yazı altta); görselsiz `type` için hareketli grafik zemin; sahne içi kadraj/görsel değişimi (`segs`); climax efektleri (soluk renk → renk patlaması, sarsıntı, şok dalgası, ışık huzmeleri, sinema bantları, iki katmanlı parçacık, altın parıltılı başlık); küçük sayılarda saymayan sayaç; `G('table')`, `G('streak')`; ekran doluluk kaydı ve çakışmayan altyazı konumu; yeni kapanış kartı (slogan kelime kelime + soru + çağrı).
+- `derle.py`: kapanış slogan anında başlar (4-5 sn, slogan/soru tekrarları kaldırılır); `SH(imgs=, climax=, lock=, about=)`; `blur` → `pan`/`full` dönüşümü; otomatik climax seçimi; art arda aynı kompozisyonu değiştirme; uzun tutuşu bölme; yazı sahnesi sınırı; sayı-seslendirme ve görsel-cümle (`IMGINFO`) kontrolleri (`KONTROL` satırları, events.json `checks`).
+- Profiller: `layouts` (blur 0, pan eklendi), `max_hold`, `depth`, `climax`, `text_max`, `closing`; tragedies'de flaş yok, climax otomatik değil.
+- `visual_qc.py`: art arda aynı kompozisyon ve seslendirmede geçmeyen sayı → BAŞARISIZ; blur oranı, yazı sahnesi sayısı, climax yokluğu, kapanış süresi, görsel ilişkisi → uyarı.
+- Skill'ler: director "3b. v1.3 kuralları", sinematik "v1.3 değişiklikleri", viral (görsel = cümle, kapanış).
+
+### Doğrulananlar
+- Leicester storyboard'u (görseller sentetik) yeni derleyicide: 3 blur → pan, climax = kupa sahnesi, 3 uzun tutuş bölündü, slogan tekrarı kaldırıldı, kapanış ~4,4 sn; sayı tutarsızlıkları (20, 1-2) ve eksik IMGINFO yakalandı.
+- Chromium'da kontrol kareleri (video değil): pan, derinlik, görselli tipografi, climax, altyazı kayması, kapanış kartı hatasız çiziliyor.
+
+### Test edilmedi
+- Gerçek fotoğraflarla tam video render'ı (render istenmedi). 2.5D derinliğin gerçek fotoğraflarda kenar hayaleti yapıp yapmadığı görülmedi; gerekirse profilde `look.depth` düşürülür (0 = kapalı).
+
 ## v1.2 — 29 Kasım 2026: Cinematic Engine + AI Director
 Kaynak: "FOOTIGMA – Cinematic Engine ve AI Director Geliştirmesi" talebi. Ücretli yeni API yok; Canvas/JS/Python/FFmpeg/ElevenLabs ile.
 

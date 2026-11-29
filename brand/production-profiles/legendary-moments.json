@@ -30,10 +30,11 @@
     "pan": 0.04,
     "layouts": {
       "full": 4,
-      "parallax": 2,
-      "blur": 1,
-      "type": 2,
+      "pan": 2,
+      "parallax": 3,
+      "type": 1,
       "split": 0,
+      "blur": 0,
       "board": 0
     },
     "board": false,
@@ -50,7 +51,19 @@
       "particles": "sparks",
       "flash": true
     },
-    "endcard": 2.6,
-    "type_style": "slam"
+    "type_style": "slam",
+    "max_hold": 4.0,
+    "depth": 1.2,
+    "climax": {
+      "rays": true,
+      "letterbox": true,
+      "montage": 0.9
+    },
+    "text_max": 2,
+    "closing": {
+      "min": 4.0,
+      "max": 5.2,
+      "logo_only": 2.2
+    }
   }
 }

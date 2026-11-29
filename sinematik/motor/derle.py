@@ -32,8 +32,31 @@ def T(ph):
     for i in range(CUR[0], len(TOK) - len(q) + 1):
         if TOK[i:i + len(q)] == q: CUR[0] = i; return A[i]['s']
     sys.exit(f'bulunamadı: {ph!r} (imleç {CUR[0]}: {" ".join(TOK[CUR[0]:CUR[0]+8])})')
-ENDCARD_DUR = (LOOK or {}).get('endcard', 2.6) if LOOK else 0
-END = A[-1]['e'] + (ENDCARD_DUR + .25 if LOOK else 2.3); FPS = 30; NF = round(END * FPS)
+# ---------- kapanış (v1.3): slogan söylendiği an logo kartı açılır, ardından gelen soru kartta yazılır; toplam ~4-5 sn ----------
+SLOGAN = 'Every legend hides a story'
+def _find_seq(words, start=0):
+    q = [norm(w) for w in words.split()]
+    for i in range(start, len(TOK) - len(q) + 1):
+        if TOK[i:i + len(q)] == q: return i
+    return None
+CLOSE = None
+if LOOK:
+    _cl = LOOK.get('closing', {}); _min, _max = _cl.get('min', 4.0), _cl.get('max', 5.2)
+    _i = _find_seq(SLOGAN, max(0, len(TOK) - 30))
+    if _i is not None:
+        _t0 = A[_i]['s'] - .08; _q = A[_i + 5:]
+        END = max(A[-1]['e'] + .85, _t0 + _min)
+        CLOSE = dict(t0=round(_t0, 3), say=[round(A[_i + k]['s'], 3) for k in range(5)], q=' '.join(w['w'] for w in _q).strip() or None,
+                     qT=round(_q[0]['s'], 3) if _q else None, cta=None)
+        if CLOSE['q']:   # "Luck or belief? Comment below." -> soru + çağrı
+            m_ = re.match(r'(.*?\?)\s*(.*)$', CLOSE['q'])
+            if m_ and m_.group(2): CLOSE['q'], CLOSE['cta'] = m_.group(1), m_.group(2)
+        if END - _t0 > _max: print(f'UYARI kapanış {END - _t0:.1f} sn (hedef {_min}-{_max}); slogandan sonraki metni kısalt')
+    else:
+        _t0 = A[-1]['e'] + .2; END = _t0 + _cl.get('logo_only', 2.2); CLOSE = dict(t0=round(_t0, 3), say=None, q=None, qT=None, cta=None)
+else:
+    END = A[-1]['e'] + 2.3
+FPS = 30; NF = round(END * FPS)
 
 # ---------- nesne kurucuları ----------
 def P(img, at, name=None, w=760, crop=None, **k): return dict(type='polaroid', img=img, at=at, name=name, w=w, crop=crop, **k)
@@ -103,19 +126,26 @@ def SC(kind, ph, items=(), year=None, cam=None, glitch=None, boom=False, lead=.3
     SCENES.append(dict(kind=kind, t=t, items=list(items), year=year, cam=cam, glitch=glitch or [], boom=boom, cur=CUR0, tr=tr, peak=peak, board=board))
 
 # ---------- v1.2 çekim (shot) sahneleri: tam ekran kompozisyonlar ----------
-LAYOUTS = ('full', 'blur', 'parallax', 'split', 'type', 'auto')
+LAYOUTS = ('full', 'pan', 'blur', 'parallax', 'split', 'type', 'auto')
 def SH(layout, ph, items=(), img=None, img2=None, move=None, focus=None, focus2=None, color=None, bg=None, colors=None, labels=None,
-       tr=None, peak=False, year=None, lead=.3, grade=None, fx=None, reveal=None, kb=None, glitch=None, boom=False):
+       tr=None, peak=False, year=None, lead=.3, grade=None, fx=None, reveal=None, kb=None, glitch=None, boom=False,
+       imgs=None, climax=None, lock=False, about=None):
+    """imgs: aynı sahnede sırayla gösterilecek ek görseller (uzun cümlede görsel değişimi, climax montajı).
+    climax=True: hikâyenin zirvesi (özel sahne). lock=True: yönetmen kompozisyonu değiştirmez. about: sahnenin anlattığı (görsel ilişki kontrolü)."""
     if layout not in LAYOUTS: sys.exit(f'bilinmeyen kompozisyon: {layout!r} (seçenekler: {", ".join(LAYOUTS)})')
-    for k_ in (img, img2):
+    for k_ in (img, img2, *(imgs or [])):
         if k_ and k_ not in SZ: sys.exit(f'görsel yok: img/{k_}.jpg')
     t = T(ph) - lead; CUR0 = CUR[0]
     SCENES.append(dict(kind='shot', layout=layout, t=t, items=list(items), img=img, img2=img2, move=move, focus=focus, focus2=focus2, color=color, bg=bg,
-                       colors=colors, labels=labels, tr=tr, peak=peak, year=year, grade=grade, fx=fx, reveal=reveal, kb=kb, glitch=glitch or [], boom=boom, cur=CUR0, cam=None))
+                       colors=colors, labels=labels, tr=tr, peak=peak, year=year, grade=grade, fx=fx, reveal=reveal, kb=kb, glitch=glitch or [], boom=boom, cur=CUR0, cam=None,
+                       imgs=list(imgs or []), climax=climax, lock=lock, about=about))
 def K(at, text, size=150, style=None, color=None, slot=None, y=None, sub=None, until=None, **k): return dict(type='k', at=at, text=text, size=size, style=style, color=color, slot=slot, y=y, sub=sub, until=until, **k)
-def N(at, frm, to, prefix='', suffix='', sub=None, dur=1.2, size=260, dec=0, slot=None, y=None, until=None, **k): return dict(type='num', at=at, frm=frm, to=to, prefix=prefix, suffix=suffix, sub=sub, dur=dur, size=size, dec=dec, slot=slot, y=y, until=until, **k)
+def N(at, frm, to, prefix='', suffix='', sub=None, dur=1.2, size=260, dec=0, slot=None, y=None, until=None, roll=None, **k):
+    # roll: sayının saydırılması. Küçük sayılarda (fark < 20) varsayılan KAPALI: ara değerler ("5 OF 9") yanlış bilgi gibi görünmesin.
+    if roll is None: roll = abs(to - frm) >= 20
+    return dict(type='num', at=at, frm=frm, to=to, prefix=prefix, suffix=suffix, sub=sub, dur=dur, size=size, dec=dec, slot=slot, y=y, until=until, roll=roll, **k)
 def LT(at, name, sub=None, color=None, y=None, until=None, **k): return dict(type='lt', at=at, name=name, sub=sub, color=color, y=y, until=until, **k)
-GKINDS = ('score', 'clock', 'versus', 'stats', 'career', 'timeline', 'trophy', 'player', 'tactic', 'transfer')
+GKINDS = ('score', 'clock', 'versus', 'stats', 'career', 'timeline', 'trophy', 'player', 'tactic', 'transfer', 'table', 'streak')
 def G(kind, at, **p):
     if kind not in GKINDS: sys.exit(f'bilinmeyen grafik: {kind!r} (seçenekler: {", ".join(GKINDS)})')
     if 'focus' in p: p['fc'] = p.pop('focus')
@@ -126,7 +156,7 @@ exec(open(f'{D}/storyboard.py').read())
 
 # ---------- v1.2 yönetmen katmanı ----------
 import random as _rnd
-DIRLOG = []
+DIRLOG = []; CHECKS = []
 def _strip(s): return re.sub(r'[*]', '', s)
 _LAST_SCORE = [None]   # skor değişimi sahneler arası izlenir (3-0 -> 3-1 animasyonu)
 def _convert_items(items):
@@ -175,12 +205,15 @@ def _choose(si, sc, prev_layout):
     has_g = any(i['type'] == 'g' and i['kind'] != 'score' for i in sc['items']); has_big = sum(1 for i in sc['items'] if i['type'] in ('k', 'num'))
     if has_g: return 'type'
     short = min(m.get('size', [0, 0])) if m.get('size') else 0; asp = m.get('aspect', 1)
-    if short < 900 or (asp > 1.6 and not m.get('face')): W_['full'] = W_.get('full', 0) * .15   # düşük çözünürlük / çok yatay: tam ekran yerine bulanık arka planlı
+    W_['blur'] = W_.get('blur', 0) if short < 700 else 0          # v1.3: bulanık arka plan yalnızca kullanılamayacak kadar küçük görselde
+    if short < 700: return 'blur'
+    if asp > 1.25: W_['pan'] = max(W_.get('pan', 0), 3); W_['full'] = W_.get('full', 0) * (.6 if m.get('face') else .25)   # yatay: pan & scan
+    else: W_['pan'] = 0
     if asp < .9: W_['full'] = W_.get('full', 0) * 2
     if si == 0 and short >= 900: return 'full'   # açılış: net, tam ekran görsel (kanca karesi)
     W_['type'] = W_.get('type', 0) * (1.2 if has_big >= 2 else .25)
     if prev_layout in W_ and len([k for k, v in W_.items() if v > 0]) > 1: W_[prev_layout] = 0      # art arda aynı kompozisyon yok
-    ks = [k for k, v in W_.items() if v > 0] or ['blur']; r = _rnd.Random(si * 7919 + len(TOK)); tot = sum(W_[k] for k in ks); x = r.random() * tot
+    ks = [k for k, v in W_.items() if v > 0] or ['full']; r = _rnd.Random(si * 7919 + len(TOK)); tot = sum(W_[k] for k in ks); x = r.random() * tot
     for k in ks:
         x -= W_[k]
         if x <= 0: return k
@@ -206,7 +239,7 @@ if LOOK:
                 else: t0, cur0 = sc['t'], sc['cur']
                 NEW.append(dict(kind='shot', layout='auto', t=t0, items=its, img=im, img2=None, move=None, focus=None, focus2=None, color=None, bg=None, colors=None, labels=None,
                                 tr=sc.get('tr'), peak=sc.get('peak') or any(x['type'] == 'g' and (x['kind'] == 'trophy' or (x['kind'] == 'score' and x.get('prev') and x.get('prev') != x.get('score'))) for x in its), year=sc.get('year'), grade=None, fx=None, reveal=None, kb=None,
-                                glitch=sc.get('glitch') if gi == 0 else [], boom=sc.get('boom') and gi == 0, cur=cur0, cam=None, _from=sc['kind']))
+                                glitch=sc.get('glitch') if gi == 0 else [], boom=sc.get('boom') and gi == 0, cur=cur0, cam=None, _from=sc['kind'], imgs=[], climax=None, lock=False, about=None))
             DIRLOG.append(f"{sc['kind']} sahnesi ({sc['t']:.1f} sn) -> {len(gr)} çekim")
         else: NEW.append(sc)
     SCENES[:] = sorted(NEW, key=lambda s: s['t'])
@@ -217,8 +250,120 @@ if LOOK:
         if sc['move'] is None: sc['move'] = 'in' if sc.get('peak') else MOVES[si % len(MOVES)]
         if sc.get('peak') and sc['kb'] is None: sc['kb'] = (LOOK.get('kenburns') or .07) * 1.6
         prev = sc['layout']
-    seq = [s.get('layout', s['kind']) for s in SCENES]
+    # ---- v1.3 kuralları ----
+    CL_ = LOOK.get('climax', {}); HOLD = LOOK.get('max_hold', 4.2)
+    def _short(k): m = META.get(k, {}); return min(m.get('size', [0, 0])) if k else 0
+    def _asp(k): return META.get(k, {}).get('aspect', 1) if k else 1
+    # a) slogan ve kapanış kartının üstünde kalacak öğeler: kart bunları kendisi gösterir (tekrar yok)
+    if CLOSE:
+        for sc in SCENES:
+            if sc['kind'] != 'shot': continue
+            keep = []
+            for it in sc['items']:
+                txt = norm(re.sub(r'\s+', '', str(it.get('text', ''))))
+                if it['type'] == 'k' and ('everylegendhidesastory' in txt): DIRLOG.append(f"slogan tekrarı kaldırıldı ({sc['t']:.1f} sn): kapanış kartında gösteriliyor"); continue
+                keep.append(it)
+            sc['items'] = keep
+        late = [s for s in SCENES if s['t'] >= CLOSE['t0'] - .3]
+        for s in late: DIRLOG.append(f"kapanış kartının altında kalan sahne kaldırıldı ({s['t']:.1f} sn)")
+        SCENES[:] = [s for s in SCENES if s not in late]
+    # b) bulanık arka plan varsayılan değil: iyi görselde full/pan
+    for sc in SCENES:
+        if sc['kind'] == 'shot' and sc['layout'] == 'blur' and not sc.get('lock') and _short(sc.get('img')) >= 700:
+            sc['layout'] = 'pan' if _asp(sc['img']) > 1.25 else 'full'; DIRLOG.append(f"blur -> {sc['layout']} ({sc['t']:.1f} sn, görsel yeterli)")
+    # c) climax: işaretli değilse zirvelerden kupa/şampiyonluk anı ya da sonuncusu
+    shots = [s for s in SCENES if s['kind'] == 'shot']
+    if not any(s.get('climax') for s in shots) and CL_.get('auto', True):
+        pk = [s for s in shots if s.get('peak')]
+        def _champ(s): return any((i['type'] == 'g' and i['kind'] == 'trophy') or (i['type'] == 'k' and re.search(r'CHAMPION|TROPHY|TITLE|WIN', str(i.get('text', '')).upper())) for i in s['items'])
+        cand = [s for s in pk if _champ(s)] or pk[-1:]
+        if cand: cand[-1]['climax'] = True; DIRLOG.append(f"climax: {cand[-1]['t']:.1f} sn")
+    for s in shots:
+        if s.get('climax'):
+            s['peak'] = True
+            if s['layout'] in ('blur', 'type', 'split') and s.get('img') and not s.get('lock'): s['layout'] = 'pan' if _asp(s['img']) > 1.25 else 'full'
+            if s.get('kb') is None: s['kb'] = (LOOK.get('kenburns') or .07) * 2.2
+            if s.get('tr') is None: s['tr'] = dict(type='flash', dur=.3) if (LOOK.get('overlays') or {}).get('flash') else dict(type='zoom', dur=.4)
+    # d) art arda aynı kompozisyon yok (açık seçimlerde de; lock=True hariç)
+    ALT = {'full': ['pan', 'parallax'], 'pan': ['full', 'parallax'], 'parallax': ['full', 'pan'], 'blur': ['parallax', 'full'], 'split': ['full', 'type'], 'type': ['parallax', 'full']}
+    for a_, b_ in zip(SCENES, SCENES[1:]):
+        if a_.get('layout', a_['kind']) == b_.get('layout', b_['kind']) and b_['kind'] == 'shot' and not b_.get('lock'):
+            for alt in ALT.get(b_['layout'], []):
+                if alt in ('full', 'pan', 'parallax') and not b_.get('img'): continue
+                if alt == 'pan' and _asp(b_.get('img')) <= 1.25: continue
+                if alt == 'full' and _short(b_.get('img')) < 900: continue
+                DIRLOG.append(f"art arda {b_['layout']} -> {alt} ({b_['t']:.1f} sn)"); b_['layout'] = alt; break
+            else: CHECKS.append(f"art arda aynı kompozisyon: {b_['layout']} ({b_['t']:.1f} sn) — farklı görsel ya da kompozisyon gerekli")
+    # e) uzun tutuş: aynı görsel en fazla HOLD sn; sonra ek görsel (imgs) ya da yeni kadraj (dinamik kırpma)
+    for si, sc in enumerate(SCENES):
+        if sc['kind'] != 'shot' or sc['layout'] not in ('full', 'pan', 'parallax', 'type', 'blur') or not sc.get('img'): continue
+        t_e = SCENES[si + 1]['t'] if si + 1 < len(SCENES) else (CLOSE['t0'] if CLOSE else END)
+        dur = t_e - sc['t']; pool = [sc['img']] + [k for k in sc.get('imgs', []) if k != sc['img']]
+        step = CL_.get('montage', .95) if sc.get('climax') and len(pool) > 2 else (HOLD * (1.5 if sc.get('climax') else 1))
+        if dur <= step + .3 and len(pool) == 1: continue
+        n = max(len(pool) if sc.get('climax') else 1, int(-(-dur // step))); segs = []
+        for k in range(n):
+            im = pool[k % len(pool)]; close = (k // len(pool)) % 2 == 1
+            segs.append(dict(t=round(sc['t'] + dur * k / n, 3), img=im, f=(sc.get('focus') if im == sc['img'] else None) or META.get(im, {}).get('focus'), z=1.32 if close else 1.0,
+                             move=['in', 'left', 'out', 'right'][(k + si) % 4]))
+        if len(segs) > 1: sc['segs'] = segs; DIRLOG.append(f"uzun tutuş bölündü ({sc['t']:.1f} sn, {dur:.1f} sn): {len(segs)} kadraj, {len(set(x['img'] for x in segs))} görsel")
+        if len(pool) == 1 and dur > HOLD * 1.6: CHECKS.append(f"aynı fotoğraf {dur:.1f} sn ekranda ({sc['img']}, yalnız kadraj değişiyor): imgs=[...] ile cümleye uygun ek görsel ver")
+    # f) yalnızca yazıdan oluşan sahneler sınırlı
+    to = [s for s in SCENES if s['kind'] == 'shot' and s['layout'] == 'type' and not s.get('img')]
+    if len(to) > LOOK.get('text_max', 2): CHECKS.append(f"yalnızca yazı sahnesi sayısı {len(to)} (en fazla {LOOK.get('text_max', 2)}): " + ', '.join(f"{s['t']:.1f}s" for s in to) + " — hikâyeye uygun görsel ekle (img=...)")
+    seq = [s.get('layout', s['kind']) + ('*' if s.get('climax') else '') for s in SCENES]
     print('yönetmen:', ' '.join(seq)); [print('  ' + x) for x in DIRLOG]
+
+# ---------- v1.3 tutarlılık kontrolleri ----------
+NUMW = {'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13,
+        'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19, 'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'hundred': 100, 'thousand': 1000,
+        'first': 1, 'second': 2, 'third': 3, 'once': 1, 'twice': 2, 'single': 1, 'nil': 0, 'half': None}
+def _nums_in(s):
+    out = {int(x) for x in re.findall(r'\d+', str(s).replace(',', ''))}
+    for w in re.findall(r'[a-z]+', str(s).lower()):
+        if NUMW.get(w) is not None: out.add(NUMW[w])
+    return out
+def _said(t0, t1): return _nums_in(' '.join(w['w'] for w in A if t0 - .3 <= w['s'] <= t1 + .3))
+ALL_SAID = _said(-1, 1e9)
+def _shown(it):
+    ty = it['type']
+    if ty == 'k': return _nums_in(re.sub(r'[*]', '', it.get('text', '')))
+    if ty == 'num': return {int(it['to'])} | ({int(it['frm'])} if it.get('frm') else set())
+    if ty == 'g':
+        k = it['kind']
+        if k == 'score': return _nums_in(it.get('score', '')) | _nums_in(it.get('prev') or '')
+        if k == 'stats': return {int(float(v)) for r in it.get('rows', []) for v in r[1:3]}
+        if k == 'streak': return {int(it.get('n', 0))}
+        if k == 'clock': return {int(it.get('to', 0))}
+    return set()
+STOPW = {'the', 'and', 'for', 'with', 'from', 'that', 'this', 'were', 'was', 'they', 'their', 'have', 'had', 'his', 'her', 'into', 'after', 'before', 'over', 'league', 'football', 'game', 'match', 'player', 'team'}
+def _toks(s): return {x for x in re.findall(r'[a-zçğıöşü0-9]+', str(s).translate(TR).lower()) if len(x) >= 3 and x not in STOPW}
+IMGINFO = globals().get('IMGINFO', {})
+LASTSCORE = {}
+GOALCUE = re.compile(r'\b(scor\w*|goals?|head\w*|equali[sz]\w*|struck|strike\w*|smash\w*|level\w*|back|net\w*|finish\w*|penalt\w*|rebound|won|win)\b')
+if LOOK:
+    for si, sc in enumerate(SCENES):
+        if sc['kind'] != 'shot': continue
+        t_e = SCENES[si + 1]['t'] if si + 1 < len(SCENES) else END
+        CUR[0] = sc['cur']; win = _said(sc['t'] - 1, t_e + 1)
+        wtxt = ' '.join(w['w'] for w in A if sc['t'] - 1.3 <= w['s'] <= t_e + 1.3).lower()
+        for it in sc['items']:
+            if it['type'] == 'g' and it['kind'] == 'score':   # skor: tek gollük ilerleme + gol ifadesi yeterli; söylenmemiş ara skora sıçrama hata
+                pair = (it.get('home'), it.get('away')); cur_ = [int(x) for x in re.findall(r'\d+', it.get('score', ''))]; pv = [int(x) for x in re.findall(r'\d+', it.get('prev') or '')]
+                last = LASTSCORE.get(pair)
+                if pv and last is not None and pv != last and not set(pv) <= win:
+                    CHECKS.append(f"skor sıçraması ({sc['t']:.1f} sn): önceki skor {it['prev']} ne gösterildi ne söylendi (son gösterilen {'-'.join(map(str, last))}) — seslendirmede hiç geçmiyor")
+                LASTSCORE[pair] = cur_
+                if pv and len(pv) == len(cur_) == 2 and sorted(c - q for c, q in zip(cur_, pv)) == [0, 1] and GOALCUE.search(wtxt): continue
+            for n_ in sorted(_shown(it)):
+                if n_ in win: continue
+                CHECKS.append(f"sayı tutarsızlığı ({sc['t']:.1f} sn): ekranda {n_} " + ("başka bir yerde söyleniyor, bu sahnede değil" if n_ in ALL_SAID else "seslendirmede hiç geçmiyor") + f" — {it['type']} {str(it.get('text') or it.get('score') or it.get('to') or '')[:30]!r}")
+        words = ' '.join(w['w'] for w in A if sc['t'] - .2 <= w['s'] <= t_e + .2) + ' ' + (sc.get('about') or '')
+        for im in [sc.get('img'), sc.get('img2'), *sc.get('imgs', [])]:
+            if not im: continue
+            if im not in IMGINFO: CHECKS.append(f"görsel bilgisi yok: IMGINFO['{im}'] (kim/ne/ne zaman) — görsel-cümle ilişkisi doğrulanamadı"); continue
+            if not (_toks(IMGINFO[im]) & _toks(words)): CHECKS.append(f"görsel-cümle ilişkisi zayıf ({sc['t']:.1f} sn): {im} = {IMGINFO[im]!r}, anlatılan: {' '.join(words.split()[:12])!r}")
+    for c in dict.fromkeys(CHECKS): print('KONTROL', c)
 
 # ---------- çözümleme ----------
 OBJ, SPC, BEAT, GL, TLK, BOOMS = [], [], [], [], [], []
@@ -255,7 +400,10 @@ def _tr(sc, si):
 def _slots(sc):
     """Yerleşimi verilmemiş öğelere yuva: görselli kompozisyonlarda yazı yüzü kapatmasın diye üst/alt; tipografide orta."""
     lay = sc['layout']; ks = [i for i in sc['items'] if i['type'] in ('k', 'num') and i.get('slot') is None and i.get('y') is None]
-    if lay == 'type':
+    if lay == 'type' and sc.get('img'):   # görselli tipografi: görsel üst %60'ta, yazı görselin alt kenarında
+        if len(ks) >= 2: ks[0]['y'], ks[1]['y'] = .43, .565
+        elif ks: ks[0]['y'] = .52
+    elif lay == 'type':
         if len(ks) == 2: ks[0]['y'], ks[1]['y'] = .36, .55
         else:
             for i in ks: i['slot'] = 'mid'
@@ -286,10 +434,11 @@ for si, sc in enumerate(SCENES):
             ev_ = [o for o in OBJ if o.get('_sc') == si and o['type'] == 'g' and (o['kind'] == 'trophy' or (o['kind'] == 'score' and o.get('prev') and o.get('prev') != o.get('score')))]
             pk = round(ev_[0]['t0'] + (.45 if ev_[0]['kind'] == 'score' else .3), 3) if ev_ else round(t_s, 3)
             if pk - t_s > .5: sc['_late_peak'] = True
+        if sc.get('climax') and pk is None: pk = round(t_s + .35, 3)
         e = dict(t=round(t_s, 3), s='shot', i=si, pk=pk, t1=round(min(t_e, END), 3), layout=sc['layout'], img=img, img2=img2,
                  f1=sc.get('focus') or (META.get(img, {}).get('focus') if img else None), f2=sc.get('focus2') or (META.get(img2, {}).get('focus') if img2 else None),
                  move=sc.get('move'), kb=sc.get('kb'), color=sc.get('color'), bg=sc.get('bg'), colors=sc.get('colors'), labels=sc.get('labels'),
-                 grade=sc.get('grade'), fx=sc.get('fx'), reveal=sc.get('reveal'), peak=bool(sc.get('peak')), cam=[])
+                 grade=sc.get('grade'), fx=sc.get('fx'), reveal=sc.get('reveal'), peak=bool(sc.get('peak')), cam=[], segs=sc.get('segs'), climax=bool(sc.get('climax')) or None)
         e['tr'] = _tr(sc, si)
         SPC.append({k: v for k, v in e.items() if v is not None})
         if sc.get('year') is not None: TLK.append(dict(t=round(t_s + .4, 3), v=sc['year'], dur=1.2))
@@ -470,7 +619,7 @@ def caption_chunks(words, maxw=3, maxc=20):
         out.append(dict(s=lines[0][0]['s'], e=lines[-1][-1]['e'], lines=lines))
     return out
 CAPS = caption_chunks(A, ((LOOK or {}).get('captions') or {}).get('words', PROFILE.get('caption_words', 3))) if LOOK else None
-ENDC = dict(t0=round(A[-1]['e'] + .25, 3), t1=round(END, 3), slogan='Every legend hides a story') if LOOK else None
+ENDC = dict(CLOSE, t1=round(END, 3), slogan=SLOGAN) if LOOK else None
 if LOOK:
     import shutil as _sh
     _logo = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'brand', 'logo.png')
@@ -500,5 +649,5 @@ const BRAND = {{ logo: "{IMGP}build/_logo.png" }};'''}
 const GRAIN = {os.environ.get("GRAIN", ".11")};
 """
 OUT = R + '-yatay' if YATAY and not os.environ.get('YATAY_HERE') else R; os.makedirs(f'{OUT}/build', exist_ok=True); open(f'{OUT}/sahne.js', 'w').write(js)
-json.dump(dict(s=[s['t'] for s in SPC], g=GL, b=BOOMS, kinds=[s['s'] for s in SPC], layouts=[s.get('layout', s['s']) for s in SPC], imgs=[[s.get('img'), s.get('img2')] for s in SPC], tr=[(s.get('tr') or {}).get('type') for s in SPC], peaks=[s.get('pk', s['t']) for s in SPC if s.get('peak')], series=PROFILE.get('series'), look=bool(LOOK), endcard=ENDC, caps=len(CAPS or []), o=[json.loads(re.sub(r'"fmt": [^,}]*', '"fmt": 0', js_o)) for js_o in out], end=END), open(f'{OUT}/build/events.json', 'w'), ensure_ascii=False)
+json.dump(dict(s=[s['t'] for s in SPC], g=GL, b=BOOMS, kinds=[s['s'] for s in SPC], layouts=[s.get('layout', s['s']) for s in SPC], imgs=[[s.get('img'), s.get('img2')] for s in SPC], tr=[(s.get('tr') or {}).get('type') for s in SPC], peaks=[s.get('pk', s['t']) for s in SPC if s.get('peak')], series=PROFILE.get('series'), look=bool(LOOK), endcard=ENDC, caps=len(CAPS or []), checks=list(dict.fromkeys(CHECKS)) if LOOK else [], climax=[s['t'] for s in SPC if s.get('climax')], segs=[len(s.get('segs') or []) for s in SPC], text_only=sum(1 for s in SPC if s.get('layout') == 'type' and not s.get('img')), o=[json.loads(re.sub(r'"fmt": [^,}]*', '"fmt": 0', js_o)) for js_o in out], end=END), open(f'{OUT}/build/events.json', 'w'), ensure_ascii=False)
 print('sahne', len(SPC), 'nesne', len(OBJ), 'kare', NF, 'süre', round(END, 2))

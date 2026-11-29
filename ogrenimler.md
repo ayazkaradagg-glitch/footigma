@@ -35,5 +35,13 @@ FOOTIGMA'nın henüz kendi verisi yok. Aşağıdaki kurallar, kitin geldiği Tü
 - Eski İstanbul videosu (v1.1, ilk deneme, yayınlanmadı): ana bölümün %44'ü aşırı karanlık (ort. parlaklık < 34), ortalama parlaklık 35/255, kompozisyon: pano 9 / karanlık 6, 4 geçişte görüntü kaybı. v1.2 hedefi: karanlık kare < %10, ort. parlaklık >= 55, art arda en fazla 2 aynı kompozisyon, geçişte kayıp yok.
 - Hipotez (veriyle doğrulanacak): tam ekran net yüz + büyük kanca başlığıyla açılan v1.2 videoları, pano açılışlı v1.1'e göre ilk 3 sn'de daha çok izleyici tutar. İlk 5 v1.2 videosunun IG ilk-3-sn oranı buraya yazılsın.
 
+## Leicester denemesi (29 Kasım 2026, v1.2, yayınlanmadı) — kullanıcı değerlendirmesi
+20. **v1.2 İstanbul'a göre görsel kalite belirgin iyi** (ort. parlaklık 58 vs 35; ilk 3 sn güçlü: net yüz + büyük oran yazısı). Bu giriş tasarımı korunur.
+21. **Bulanık arka plan şablon hissi veriyor**; yazı sahnelerinde görsel net ve hareketli olmalı. Yalnızca yazıdan oluşan sahneler en fazla 2.
+22. **Aynı fotoğraf ~9 sn ekranda kalınca sıkıcı**; görsel en fazla 3,6-5,2 sn, sonra ek görsel ya da yeni kadraj.
+23. **Görsel anlatılan cümleyle doğrudan ilgili olmalı** (Chelsea–Tottenham anlatılırken Leicester görseli olmaz).
+24. **Ekrandaki sayılar seslendirmeyle birebir**; sayaç ara değerleri ("5 OF 9") yanlış bilgi gibi görünüyor.
+25. **Zirve (şampiyonluk/kupa) sıradan sahneden farklı olmalı** → climax sahnesi. Kapanış (slogan + soru + logo) 4-5 sn, slogan tek kez.
+
 ## Kanıt günlüğü
 Tarih | Platform | Örneklem | Metrik | Gözlem | Yeni kural / test

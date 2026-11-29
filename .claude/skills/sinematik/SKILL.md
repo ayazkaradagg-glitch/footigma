@@ -11,14 +11,25 @@ Motor: `sinematik/motor/` (`core.js` kamera + dünya + efektler, `render.js` Pla
 ## v1.2 çekim katmanı (29 Kasım 2026) — ÖNCELİKLİ
 FOOTIGMA Automation Kit v1.2 ile video artık "pano üstünde fotoğraf" sunumu değil: her sahne profile ve hikâyeye göre seçilen **tam ekran bir çekimdir**. Aşağıdaki "dosya" stili kuralları yalnızca pano (gizem/araştırma) sahneleri için geçerlidir; çakışırsa bu bölüm kazanır. Önce `.claude/skills/director/SKILL.md` ile seriyi seç (`production.json`).
 
+### v1.3 değişiklikleri (öncelikli)
+- Yeni `pan` kompozisyonu (yatay görseller); `full` artık 2.5D derinlikli (arka katman yumuşak ve ters yönde, özne net ve daha çok yaklaşır); `type` + `img` = görsel üstte net, yazı altta; görselsiz `type` hareketli grafik zemin kullanır. `blur` yalnızca küçük görseller için.
+- `SH(..., imgs=['b','c'])`: aynı sahnede ek görseller (uzun cümle, montaj). `climax=True`: zirve sahnesi. `lock=True`: yönetmen kompozisyonu değiştirmez. `about='...'`: sahnenin konusu (görsel ilişki kontrolüne eklenir).
+- `IMGINFO = {anahtar: 'kim, ne, nerede, ne zaman'}` storyboard'da zorunlu (görsel-cümle kontrolü).
+- `N(...)`: fark < 20 ise saymaz, doğrudan doğru değerle gelir (`roll=True` ile zorlanır).
+- Yeni grafikler: `G('table', rows, hl, frm, title)`, `G('streak', n, label, sub)`.
+- Altyazı aynı tasarımda; ekrandaki başlık/grafik/isim bandıyla çakışırsa otomatik olarak boş yuvaya (%73,5 → %77 → %69 → %64,5) kayar.
+- Kapanış kartı slogan söylendiği an açılır (logo + slogan + soru + çağrı, ~4-5 sn); slogan/soru yazılarını storyboard'a koyma.
+- Derleyici çıktısındaki `KONTROL` satırları (sayı tutarsızlığı, görsel ilişkisi, uzun tutuş, yazı sahnesi sayısı) render'dan önce düzeltilir.
+
 ### Kompozisyonlar: `SH(layout, 'ilk kelimeler', items=[...], img=..., ...)`
 | layout | Ne | Ne zaman |
 |---|---|---|
-| `full` | Görsel bütün dikey ekranı kaplar; akıllı kırpma (yüz/odak `build/imgs.json`), Ken Burns | ikonik an, net yüz, kanca karesi (görsel kısa kenarı >= 1000 px) |
-| `blur` | Aynı görselin bulanık, karartılmış büyütmesi arka planda; görsel net ve oranı bozulmadan ortada | yatay ya da küçük görseller, belgeler |
+| `full` | Görsel bütün dikey ekranı kaplar; akıllı kırpma (yüz/odak), Ken Burns + 2.5D derinlik | ikonik an, net yüz, kanca karesi (görsel kısa kenarı >= 900 px) |
+| `pan` | Yatay görsel tam yükseklikte, bir ucundan öbür ucuna yavaş belgesel taraması | stadyum, takım, kalabalık, maç anı (yatay görseller) |
+| `blur` | Aynı görselin bulanık büyütmesi arka planda; görsel küçük ve ortada | YALNIZCA kısa kenarı < 700 px görseller |
 | `parallax` | Bulanık arka plan ve öndeki görsel ters yönlerde, farklı hızlarda kayar; ışık katmanı | duygusal / nostaljik anlar (`img2` verilirse arka plan o olur) |
 | `split` | Üst yarı `img`, alt yarı `img2`; takım renkleri (`colors`), etiketler (`labels`), VS rozeti | iki oyuncu, iki takım, önce/sonra |
-| `type` | Büyük dinamik tipografi, sayaç ya da grafik; profil renginde arka plan (görsel verilirse bulanık arka plan) | skor, istatistik, soru, kapanış repliği |
+| `type` | Büyük dinamik tipografi, sayaç ya da grafik; `img` verilirse görsel üstte net, yazı altta; verilmezse hareketli grafik zemin | skor, istatistik, soru (görselsiz en fazla 2 sahne) |
 | `auto` | Yönetmen seçer (profil ağırlıkları + görsel oranı/çözünürlüğü + art arda aynı olmama) | emin değilsen |
 
 Parametreler: `img`, `img2`, `move` (`in/out/left/right/up/down/still`), `kb` (zoom miktarı), `focus=[x,y]` (0-1, otomatik odağı ezer), `focus2`, `color=False` (siyah-beyaz), `grade={'brightness':..}`, `bg=['#koyu','#açık']`, `colors=['#takım1','#takım2']`, `labels=['ÜST','ALT']`, `tr` (`cut/fade/push/zoom/flash/dip/glitch` ya da `{'type':..,'dur':..}`), `peak=True` (gol/kupa: flaş+parçacık+kalabalık), `fx` (`dust/confetti/sparks/none`), `reveal` (`wipe/iris/blinds`), `year`, `lead`, `glitch`, `boom`.

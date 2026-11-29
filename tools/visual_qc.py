@@ -60,7 +60,19 @@ if sim: WARN.append('birbirine çok benzeyen sahneler: ' + ', '.join(f'{S[i]:.1f
 runs = 1; worst = 1
 for i in range(1, len(lays)):
     runs = runs + 1 if lays[i] == lays[i - 1] else 1; worst = max(worst, runs)
-if worst >= 3: WARN.append(f'aynı kompozisyon art arda {worst} kez ({", ".join(lays)})')
+if worst >= 2 and E.get('look'): FAIL.append(f'aynı kompozisyon art arda {worst} kez ({", ".join(lays)})')
+elif worst >= 3: WARN.append(f'aynı kompozisyon art arda {worst} kez ({", ".join(lays)})')
+if E.get('look') and lays:
+    nbl = lays.count('blur')
+    if nbl / len(lays) > .15: WARN.append(f'bulanık arka planlı sahne oranı yüksek: {nbl}/{len(lays)} (yalnızca kullanılamayacak kadar küçük görseller için)')
+    if (E.get('text_only') or 0) > 2: WARN.append(f'yalnızca yazıdan oluşan sahne sayısı {E["text_only"]} (en fazla 2; tipografiyi görselle birleştir)')
+    if (E.get('peaks') or []) and not (E.get('climax') or []) and E.get('series') != 'tragedies': WARN.append('zirve anı var ama climax sahnesi yok')
+    for c in E.get('checks') or []:
+        (FAIL if ('seslendirmede hiç geçmiyor' in c or 'art arda aynı kompozisyon' in c) else WARN).append('yönetmen: ' + c)
+    ec = E.get('endcard') or {}
+    if ec.get('t0') is not None:
+        cl = dur - ec['t0']; INFO.append(f'kapanış (slogan + soru + logo): {cl:.1f} sn')
+        if not 3.6 <= cl <= 5.6: WARN.append(f'kapanış süresi {cl:.1f} sn (hedef 4-5 sn)')
 nb = sum(1 for x in lays if x == 'board')
 if lays and nb / len(lays) > .45: WARN.append(f'pano sahnelerinin oranı yüksek: {nb}/{len(lays)}')
 if E.get('look') and E.get('series') not in ('mysteries', 'dark-side') and nb: WARN.append(f'{E.get("series")} profilinde pano kullanılmış ({nb} sahne)')
@@ -116,8 +128,6 @@ if A:
 if E.get('look'):
     if not endc: FAIL.append('kapanış kartı yok')
     else:
-        L_ = endc['t1'] - endc['t0']
-        if not 1.8 <= L_ <= 3.4: WARN.append(f'kapanış kartı süresi {L_:.1f} sn (hedef 2-3 sn)')
         k = int(round((endc['t0'] + 1.2) * 2))
         if k < len(F):
             c = F[k]; gold = ((c[..., 0] > 150) & (c[..., 1] > 110) & (c[..., 2] < 140) & (c[..., 0] > c[..., 2] + 40)).mean()
