@@ -51,3 +51,8 @@ Commons: 0 (cdl.py ilk istekte 429 → Yandex). Yandex: 14. Görünür filigranl
 | 48,1 | The eighth came in 2014, against Sevilla, on penalties. | 2014 final montajı | THE EIGHTH / 2014 · SEVILLA | full (**climax**) |
 | 52,3 | Some debts are never paid. | Guttmann | SOME DEBTS ARE NEVER PAID | type (görselli) |
 | 54,7 | Every legend hides a story. Curse or coincidence? Comment below. | logo kartı | slogan + soru | kapanış kartı |
+
+## QC
+- 1. render: BAŞARISIZ — siyah kare %3,6 (3-4,5 sn, karanlık Luz görseli). Düzeltme: daha aydınlık Luz görseli + isim bandı süreleri.
+- 2. render: UYARI (kod 2) — ort. parlaklık 67,6; kapanış 5,5 sn; -15,2 LUFS; 26 karede altyazı boş alan bulamadı (29,5-30,3 ve 42,7-44,3 sn).
+- Bilinen kusurlar (deneme hakkı doldu): 8 final tablosunda yıl ile takım adı bitişik; "VIENNA · 1990" alt yazısı ekran genişliğini aşıyor.
