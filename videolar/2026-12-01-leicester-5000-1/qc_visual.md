@@ -18,6 +18,6 @@ Claude `build/qc_sheet.jpg` ve birkaç tam kareye bakarak doldurur; bu bölüm t
 - Animasyon kalitesi: skor döner rakamı, sayaçlar ve stamp başlıklar akıcı; 26 sn civarında "11 IN A ROW" geçişte bir an hayalet gibi kalıyor.
 - Altyazı okunabilirliği (telefon): kutulu, kalın, isimler altın vurgulu; okunur.
 - Kurgu temposu: ortalama ~4,5 sn/sahne; 2 Mayıs bölümü (33-42 sn) tek görselde biraz uzun.
-- Doğru kişi / dönem / filigran: kişiler doğru; Vardy (2015 Man Utd), Mahrez, Hazard 2015-16 formaları dönemle uyumlu; Ranieri Yunanistan antrenman üstüyle. Görünür filigran yok, ama 10 Yandex görseli lisansı belirsiz basın fotoğrafı.
+- Doğru kişi / dönem / filigran: kişiler doğru; Vardy (2015 Man Utd), Mahrez, Hazard 2015-16 formaları dönemle uyumlu; Ranieri Yunanistan antrenman üstüyle. Görünür filigran yok, ama 9 Yandex görseli lisansı belirsiz basın fotoğrafı.
 - Marka kullanımı: sol üstte FOOTIGMA, sonda zümrüt slogan kartı; doğru.
 - Sonuç (yayınlanabilir mi): deneme olarak yeterli; yayından önce iki boş type sahnesine daha aydınlık arka plan ve lisanslı (Commons) görsel oranının artırılması önerilir.

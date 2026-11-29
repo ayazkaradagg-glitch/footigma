@@ -16,7 +16,7 @@ Süre: seslendirme 55,95 sn + kapanış kartı ≈ 58,6 sn. 1080x1920, 30 fps.
 Temkinli: "Spurs had to win" — beraberlik yarışı bitiriyordu (kaynaklar: Sky, Eurosport). Kanté vb. transfer ücretleri kullanılmadı.
 
 ## Görseller
-Commons'tan 1 (cdl.py: ilk görselden sonra 429 → Yandex'e geçildi), Yandex'ten 10. Görünür filigran/ajans künyesi olanlar ("GettyImages" dosya adlı, yazı bindirmeli, GFX logolu adaylar) elendi. Yandex görsellerinin çoğu basın fotoğrafıdır; lisansları bilinmiyor.
+Commons'tan 1 (cdl.py: ilk görselden sonra 429 → Yandex'e geçildi), Yandex'ten 9. Görünür filigran/ajans künyesi olanlar ("GettyImages" dosya adlı, yazı bindirmeli, GFX logolu adaylar) elendi. Yandex görsellerinin çoğu basın fotoğrafıdır; lisansları bilinmiyor.
 | Anahtar | Kaynak |
 |---|---|
 | vardyaug | Commons – https://commons.wikimedia.org/wiki/File:Jamie_Vardy_08_sierpnia_2015.jpg (CC BY-SA 4.0, Pioeb) |
