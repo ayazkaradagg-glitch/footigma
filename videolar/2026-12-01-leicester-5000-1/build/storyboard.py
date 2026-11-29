@@ -7,7 +7,7 @@ HIGHLIGHT = ['Leicester', 'Ranieri', 'Vardy', 'Mahrez', 'Hazard', 'Greece', 'Far
 # 1) Kanca (0-4 sn): tam ekran net yüz + oran, hemen ardından vaadin cevabı
 SH('full', 'Leicester City were 5000-to-1', img='vardy', move='in', lead=0, focus=[.7, .32], items=[
     K('Leicester City were', '*5000*-TO-1', 180, style='slam', y=.14),
-    K('They won the league', 'THEY WON\nTHE *LEAGUE*', 150, style='stamp'),
+    K('They won the league', 'THEY WON\nTHE *LEAGUE*', 150, style='stamp', slot='low'),
 ])
 # 2) Bir yıl önce: dibe vurmuş kulüp, yatay stadyum görseli -> blur
 SH('blur', 'A year earlier, in April', img='stadium', move='left', tr='dip', items=[
@@ -15,7 +15,7 @@ SH('blur', 'A year earlier, in April', img='stadium', move='left', tr='dip', ite
     K('bottom of the Premier', '*20TH*\nOF 20', 190, style='rise'),
 ])
 # 3) Kurtuluş: sayaç
-SH('type', 'They escaped by winning', items=[
+SH('type', 'They escaped by winning', img='vardyaug', items=[
     N('seven of their last', 0, 7, suffix=' OF 9', sub='LAST NINE GAMES WON', dur=1.0),
 ])
 # 4) Yeni teknik direktör
@@ -28,7 +28,7 @@ SH('blur', 'a manager sacked by Greece', img='ranierigr', move='right', items=[
     G('score', 'after losing to the', home='GRE', away='FRO', score='0-1', minute='NOV 2014', label='EURO 2016 QUALIFIER', colors=[GRE, FRO]),
 ])
 # 6) İkinci merak boşluğu (~19 sn)
-SH('type', 'So how did this squad', tr='zoom', items=[K('So how did', 'HOW?', 260, style='slam')])
+SH('type', 'So how did this squad', img='trophy', tr='zoom', items=[K('So how did', 'HOW?', 260, style='slam')])
 # 7) Vardy rekoru
 SH('full', 'Jamie Vardy scored in 11', img='vardy2', move='in', focus=[.45, .35], peak=True, items=[
     N('11 Premier League games', 0, 11, suffix=' IN A ROW', sub='JAMIE VARDY · PREMIER LEAGUE RECORD', dur=1.2, size=190, slot='low'),
@@ -44,7 +44,7 @@ SH('type', 'Would you have bet', img='vardyaug', items=[
 # 10) 2 Mayıs 2016: Chelsea-Tottenham, Spurs kazanmak zorunda
 SH('blur', 'On 2 May 2016', img='hazard', move='in', tr='push', items=[
     LT('On 2 May', '2 May 2016', sub="SQUAD WATCHING AT VARDY'S HOUSE"),
-    G('versus', 'to watch Chelsea against', names=['Chelsea', 'Tottenham'], subs=['STAMFORD BRIDGE', 'MUST WIN'], colors=[CHE, TOT]),
+    K('to watch Chelsea against', 'CHELSEA v\n*TOTTENHAM*', 120, style='rise', slot='top', until='Spurs had'),
     G('score', 'They led 2-0', home='CHE', away='TOT', score='0-2', minute='HALF-TIME', colors=[CHE, TOT]),
 ])
 # 11) Hazard eşitliği: zirve
