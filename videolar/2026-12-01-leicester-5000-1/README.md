@@ -46,3 +46,7 @@ Commons'tan 1 (cdl.py: ilk görselden sonra 429 → Yandex'e geçildi), Yandex't
 | 41,9 | Then Eden Hazard... 2-2 | skor | CHE 2-2 TOT / EDEN HAZARD | type (zirve) |
 | 46,4 | Leicester City were champions of England. | kupa | CHAMPIONS OF ENGLAND | full (zirve) |
 | 49,1 | The odds were never the story. ... Luck or belief? | Ranieri (bulanık) | kapanış + soru | type |
+
+## QC (2. render)
+`tools/visual_qc.py`: UYARI (kod 2). Ölçülen: boş alanlı kare %37 (8,5-12 sn ve 18,5-19,5 sn type sahneleri), 18,5 sn'de geçişte görüntü kaybı, ort. parlaklık 58, -14,4 LUFS, 58,6 sn. 1. render: UYARI, boş alan %38, parlaklık 61,4.
+`tools/analiz.py` "İlk 0,6 sn'de yazı yok" diyor; kare 0,3 sn'de "5000-TO-1" ekranda — analiz.py v1.2 `K` öğesini okumuyor (yanlış alarm).
