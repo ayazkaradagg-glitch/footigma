@@ -1,0 +1,56 @@
+{
+  "series": "untold-stories",
+  "voice": "storyteller",
+  "music": "hopeful",
+  "transition": 0.55,
+  "beat_seconds": 4,
+  "caption_words": 4,
+  "accent": "#E8D4AC",
+  "ai_allowed": true,
+  "camera_drift": 0.045,
+  "look": {
+    "grade": {
+      "brightness": 1.08,
+      "contrast": 1.02,
+      "saturate": 0.9,
+      "sepia": 0.12,
+      "tint": "rgba(255,170,90,.12)"
+    },
+    "color": true,
+    "vignette": 0.4,
+    "bg": [
+      "#120C06",
+      "#3A2614"
+    ],
+    "transition": {
+      "type": "fade",
+      "dur": 0.55
+    },
+    "kenburns": 0.05,
+    "pan": 0.03,
+    "layouts": {
+      "full": 2,
+      "blur": 3,
+      "parallax": 2,
+      "type": 1,
+      "split": 0,
+      "board": 0
+    },
+    "board": false,
+    "captions": {
+      "style": "stroke",
+      "anim": "fade",
+      "highlight": "#E8D4AC",
+      "words": 4,
+      "size": 0.062
+    },
+    "overlays": {
+      "grain": 0.08,
+      "leaks": 0.14,
+      "particles": "dust",
+      "flash": false
+    },
+    "endcard": 2.6,
+    "type_style": "rise"
+  }
+}

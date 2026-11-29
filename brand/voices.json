@@ -1,0 +1,42 @@
+{
+  "mystery": {
+    "env": "ELEVENLABS_VOICE_MYSTERY",
+    "settings": {
+      "stability": 0.55,
+      "similarity_boost": 0.8,
+      "style": 0.25,
+      "speed": 0.95,
+      "use_speaker_boost": true
+    }
+  },
+  "commentator": {
+    "env": "ELEVENLABS_VOICE_COMMENTATOR",
+    "settings": {
+      "stability": 0.3,
+      "similarity_boost": 0.8,
+      "style": 0.45,
+      "speed": 1.06,
+      "use_speaker_boost": true
+    }
+  },
+  "storyteller": {
+    "env": "ELEVENLABS_VOICE_STORYTELLER",
+    "settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.8,
+      "style": 0.2,
+      "speed": 1.0,
+      "use_speaker_boost": true
+    }
+  },
+  "chronicler": {
+    "env": "ELEVENLABS_VOICE_CHRONICLER",
+    "settings": {
+      "stability": 0.65,
+      "similarity_boost": 0.8,
+      "style": 0.1,
+      "speed": 0.94,
+      "use_speaker_boost": true
+    }
+  }
+}

@@ -1,53 +1,57 @@
-"""FOOTIGMA ElevenLabs seslendirme (İngilizce, Eleven v4; ses etiketleri [dramatic], [curious]... desteklenir).
+"""FOOTIGMA ElevenLabs seslendirme (İngilizce; ses etiketleri [dramatic], [curious]... desteklenir).
 
 Kullanım: python3 tools/tts.py <tts.txt> <çıktı.mp3>
-Ses: klasörde voice.txt varsa o kimlik, yoksa ELEVENLABS_VOICE_ID (ortam değişkeni ya da .env). Varsayılan ses YOK.
-Model: ELEVENLABS_MODEL_ID (varsayılan eleven_v4).
+Ses: tools/voice_selector.py (voice.txt -> profil anlatıcısı -> ELEVENLABS_VOICE_ID). Ayarlar brand/voices.json.
+Telaffuz: brand/pronunciations.json "map" eşlemesi yalnızca API'ye giden metne uygulanır (altyazı değişmez).
+Model: ELEVENLABS_MODEL_ID (varsayılan eleven_v4). Çıkış mp3_44100_128 (Starter planla uyumlu).
 Anahtar: ELEVENLABS_API_KEY ortam değişkeni ya da depo kökündeki .env (git'e girmez).
 """
-import json, os, sys, urllib.error, urllib.request
+import json, os, re, sys, urllib.error, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import get
+from voice_selector import select
 
-def env(name, default=""):
-    if os.environ.get(name): return os.environ[name]
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env")
-    if os.path.exists(f):
-        for line in open(f):
-            k, sep, v = line.strip().partition("=")
-            if sep and k == name and v.strip(): return v.strip().strip('"').strip("'")
-    return default
-
-
-VOICE = env("ELEVENLABS_VOICE_ID")
-MODEL = env("ELEVENLABS_MODEL_ID", "eleven_v4")
+MODEL = get("ELEVENLABS_MODEL_ID", "eleven_v4")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def key():
-    k = os.environ.get("ELEVENLABS_API_KEY")
-    env = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env")
-    if not k and os.path.exists(env):
-        for line in open(env):
-            if line.startswith("ELEVENLABS_API_KEY="):
-                k = line.split("=", 1)[1].strip()
-    if not k:
-        sys.exit("ELEVENLABS_API_KEY yok: ortam değişkeni olarak ekle ya da .env dosyasına yaz.")
+    k = get("ELEVENLABS_API_KEY")
+    if not k: sys.exit("ELEVENLABS_API_KEY yok: ortam değişkeni olarak ekle ya da .env dosyasına yaz.")
     return k
 
 
+def pronounce(text):
+    p = os.path.join(ROOT, 'brand', 'pronunciations.json')
+    m = json.load(open(p)).get('map', {}) if os.path.exists(p) else {}
+    for a, b in m.items(): text = re.sub(r'(?<![\w])' + re.escape(a) + r'(?![\w])', b, text)
+    return text
+
+
 def main(src, out):
-    text = open(src).read().strip()
-    vf = os.path.join(os.path.dirname(os.path.abspath(src)), "voice.txt")
-    voice = open(vf).read().strip() if os.path.exists(vf) else VOICE
-    if not voice:
-        sys.exit("ELEVENLABS_VOICE_ID yok: İngilizce bir ElevenLabs ses kimliğini .env dosyasına ya da ortam değişkenine ekle.")
-    body = json.dumps({"text": text, "model_id": MODEL}).encode()
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_128"
-    req = urllib.request.Request(url, data=body, headers={"xi-api-key": key(), "Content-Type": "application/json"})
+    text = pronounce(open(src).read().strip())
+    d = os.environ.get('FOOTIGMA_VIDEO_DIR') or os.path.dirname(os.path.abspath(src))
+    v = select(d)
+    if not v['voice']: sys.exit("Ses kimliği yok: ELEVENLABS_VOICE_ID (ya da profil anlatıcısının değişkeni) tanımlanmalı.")
+    body = {"text": text, "model_id": MODEL}
+    if v['settings'] and os.environ.get('FOOTIGMA_NO_VOICE_SETTINGS') != '1': body['voice_settings'] = v['settings']
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{v['voice']}?output_format=mp3_44100_128"
+    def call(b):
+        req = urllib.request.Request(url, data=json.dumps(b).encode(), headers={"xi-api-key": key(), "Content-Type": "application/json"})
+        return urllib.request.urlopen(req, timeout=600).read()
     try:
-        data = urllib.request.urlopen(req, timeout=600).read()
+        data = call(body)
     except urllib.error.HTTPError as e:
-        sys.exit(f"ElevenLabs hata {e.code}: {e.read()[:400]}")
+        msg = e.read()[:400]
+        if e.code in (400, 422) and 'voice_settings' in body:  # bazı modeller bazı ayarları reddedebilir: ayarsız bir kez dene
+            print(f"ElevenLabs {e.code} (ses ayarları reddedildi?): {msg!r}; ayarsız deneniyor", file=sys.stderr)
+            body.pop('voice_settings')
+            try: data = call(body)
+            except urllib.error.HTTPError as e2: sys.exit(f"ElevenLabs hata {e2.code}: {e2.read()[:400]!r}")
+        else:
+            sys.exit(f"ElevenLabs hata {e.code}: {msg!r}")
     open(out, "wb").write(data)
-    print(f"{out}: {len(data) // 1024} KB, {len(text)} karakter")
+    print(f"{out}: {len(data) // 1024} KB, {len(text)} karakter, anlatıcı {v['narrator']} ({v['source']}), seri {v['series']}")
 
 
 if __name__ == "__main__":

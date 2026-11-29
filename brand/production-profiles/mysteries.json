@@ -1,0 +1,56 @@
+{
+  "series": "mysteries",
+  "voice": "mystery",
+  "music": "suspense",
+  "transition": 0.6,
+  "beat_seconds": 4,
+  "caption_words": 4,
+  "accent": "#C9A66B",
+  "ai_allowed": true,
+  "camera_drift": 0.045,
+  "look": {
+    "grade": {
+      "brightness": 1.02,
+      "contrast": 1.12,
+      "saturate": 0.45,
+      "sepia": 0,
+      "tint": "rgba(30,70,80,.18)"
+    },
+    "color": true,
+    "vignette": 0.5,
+    "bg": [
+      "#06100D",
+      "#12261F"
+    ],
+    "transition": {
+      "type": "fade",
+      "dur": 0.6
+    },
+    "kenburns": 0.06,
+    "pan": 0.035,
+    "layouts": {
+      "full": 2,
+      "blur": 2,
+      "parallax": 2,
+      "type": 2,
+      "board": 2,
+      "split": 1
+    },
+    "board": true,
+    "captions": {
+      "style": "stroke",
+      "anim": "fade",
+      "highlight": "#C9A66B",
+      "words": 4,
+      "size": 0.062
+    },
+    "overlays": {
+      "grain": 0.1,
+      "leaks": 0,
+      "particles": "dust",
+      "flash": false
+    },
+    "endcard": 2.6,
+    "type_style": "rise"
+  }
+}

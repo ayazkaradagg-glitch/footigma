@@ -1,0 +1,56 @@
+{
+  "series": "forgotten-legends",
+  "voice": "chronicler",
+  "music": "nostalgic",
+  "transition": 0.8,
+  "beat_seconds": 5,
+  "caption_words": 4,
+  "accent": "#D6C6A4",
+  "ai_allowed": true,
+  "camera_drift": 0.045,
+  "look": {
+    "grade": {
+      "brightness": 1.05,
+      "contrast": 1.0,
+      "saturate": 0.65,
+      "sepia": 0.35,
+      "tint": "rgba(200,150,80,.14)"
+    },
+    "color": true,
+    "vignette": 0.45,
+    "bg": [
+      "#100B06",
+      "#2E2418"
+    ],
+    "transition": {
+      "type": "fade",
+      "dur": 0.8
+    },
+    "kenburns": 0.05,
+    "pan": 0.03,
+    "layouts": {
+      "parallax": 3,
+      "full": 2,
+      "blur": 2,
+      "type": 1,
+      "split": 0,
+      "board": 0
+    },
+    "board": false,
+    "captions": {
+      "style": "stroke",
+      "anim": "fade",
+      "highlight": "#D6C6A4",
+      "words": 4,
+      "size": 0.062
+    },
+    "overlays": {
+      "grain": 0.12,
+      "leaks": 0.12,
+      "particles": "dust",
+      "flash": false
+    },
+    "endcard": 2.8,
+    "type_style": "fade"
+  }
+}

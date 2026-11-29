@@ -26,10 +26,12 @@ Sen FOOTIGMA kanalının (İngilizce global futbol belgesel kısaları; slogan "
 Takvim.md'de tarihi BUGÜN olan satırı `.claude/skills/viral/SKILL.md` adımlarıyla üret. Satır zaten `planlandı` ise ve Metricool'da 21:00'de paylaşım duruyorsa yeniden üretme. Özet:
 - Klasör `videolar/<YYYY-MM-DD>-<kısa-ad>/`, `lang.txt` = `en`.
 - Metin: İngilizce, 120-160 kelime (45-65 sn), en az iki bağımsız kaynakla doğrulanmış; kanca kuralları SKILL adım 2'de.
-- Ses: `python3 tools/viral.py voice videolar/<klasör>`.
+- Director (zorunlu, sesten önce): `.claude/skills/director/SKILL.md` → `python3 tools/director.py videolar/<klasör> <seri>` + `direction.md`. Seri anlatıcıyı, müziği ve görsel dili belirler.
+- Ses: `python3 tools/viral.py voice videolar/<klasör>` (profil anlatıcısı + uzun sessizlik kırpma).
 - Görseller: önce `tools/cdl.py` (Commons), bulunamayanlar için `tools/ydl.py` (Yandex); `tools/sheet.py` ile temas sayfasına Read ile bak; doğru kişi, filigransız. Kaynaklar README.md'ye.
-- Storyboard + `bash sinematik/motor/uret.sh videolar/<klasör> stills` (Read ile _sayfa.jpg kontrolü) + `final` (arka planda, `run_in_background`; komut sonuna `&` koyma).
+- Storyboard (v1.2 çekim katmanı: `SH`/`K`/`N`/`LT`/`G`, sinematik SKILL) + `bash sinematik/motor/uret.sh videolar/<klasör> stills` (Read ile _sayfa.jpg kontrolü) + `final` (arka planda, `run_in_background`; komut sonuna `&` koyma).
 - Kanca kontrolü: `python3 tools/analiz.py videolar/<klasör>`; uyarı varsa düzelt.
+- Görsel kontrol: render'dan önce `python3 tools/img_check.py videolar/<klasör>`; render'dan sonra `python3 tools/visual_qc.py videolar/<klasör>`. **Çıkış kodu 1 ise video planlanmaz**: düzelt, yeniden render, yeniden kontrol; iki denemede geçmezse planlamadan raporla. `build/qc_sheet.jpg`'ye bakıp `qc_visual.md`'deki Claude değerlendirmesini doldur (ölçüm değil, ayrı raporla).
 - Metinler: aciklama.txt (≤100 karakter, 4 hashtag dahil, emojisiz), baslik.txt, ilk_yorum.txt, etiketler.txt, README.md.
 - Push + raw URL kontrolü (HTTP 200).
 - Metricool: tek paylaşım, bağlı platformlar (Instagram, TikTok, YouTube; Facebook bağlanırsa o da), 21:00 (SKILL adım 9). Takvim satırını `planlandı (21:00, tek paylaşım)` yap, push et.
@@ -59,6 +61,6 @@ Son 7 günü bir önceki 7 günle karşılaştır:
 
 ## 7) Bitiş
 - `git status` temiz olmalı: ara dosyaları (aday görseller, kontrol kareleri) sil, gerekli kaynakları commit et, push et.
-- Kısa Türkçe rapor: üretilen video (konu, süre, saat, platformlar), görsel kaynakları (Commons / Yandex sayısı), kanca kontrolü sonucu, kayan/başarısız adımlar ve nedenleri, analiz edilen videolarda izleyicinin bıraktığı an + neden + öneri, yeni öğrenimler (pazartesi ise haftalık büyüme özeti).
+- Kısa Türkçe rapor: üretilen video (konu, seri, süre, saat, platformlar), görsel kalite kontrolü sonucu (ölçülen) ve Claude değerlendirmesi (ayrı), görsel kaynakları (Commons / Yandex sayısı), kanca kontrolü sonucu, kayan/başarısız adımlar ve nedenleri, analiz edilen videolarda izleyicinin bıraktığı an + neden + öneri, yeni öğrenimler (pazartesi ise haftalık büyüme özeti).
 - PushNotification ile 200 karakterden kısa özet gönder.
 - Yeni videoyu SendUserFile ile gönder.

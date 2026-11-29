@@ -1,4 +1,31 @@
-# FOOTIGMA — Video Otomasyon Kiti (Claude Code)
+# FOOTIGMA Automation Kit v1.2 (Claude Code)
+
+İngilizce global futbol belgesel kısaları: günde 1 video, 45-65 sn, 1080x1920, bağlı platformlar (şu an Instagram, TikTok, YouTube) 21:00 Europe/Istanbul'da tek paylaşım. Tam otomatik; görsel kalite kontrolünden geçmeyen video planlanmaz. Değişiklik özeti: `CHANGELOG.md`.
+
+## v1.2: sinematik motor ve AI Director
+- **8 prodüksiyon profili** (`brand/production-profiles/`) artık videoyu gerçekten değiştirir: renk derecelendirmesi, geçiş türü, kamera hareketi, kompozisyon havuzu, altyazı stili, başlık animasyonu, atmosfer efektleri, müzik karakteri ve anlatıcı. Seri seçimi: `python3 tools/director.py <klasör> <seri>` (`.claude/skills/director/SKILL.md`).
+- **4 anlatıcı** (`brand/voices.json`): profil otomatik seçer; ortam değişkeni yoksa `ELEVENLABS_VOICE_ID`. Telaffuz düzeltmeleri `brand/pronunciations.json`. Uzun sessizlikler otomatik kısaltılır (`tools/trim_pauses.py`).
+- **Çekim katmanı** (`sinematik/motor/shots.js`): tam ekran (`full`), bulanık arka plan (`blur`), `parallax`, `split`, tipografi (`type`) kompozisyonları; Ken Burns; akıllı kırpma (yüz/odak, `tools/imgmeta.py`); `cut/fade/push/zoom/flash/dip/glitch` geçişleri; dinamik tipografi (`K`), sayaç (`N`), isim bandı (`LT`); yayın tarzı futbol grafikleri (`G`: score, clock, versus, stats, career/timeline, trophy, player, tactic, transfer). Pano + raptiye yalnızca gizem/araştırma sahnelerinde.
+- **Altyazı**: büyük, kontrastlı, en fazla 2 satır, anlamlı parçalar, isim ve sayılar vurgulu, kelime senkronu, platform güvenli alanında.
+- **Marka**: küçük FOOTIGMA yazısı + 2-3 sn kapanış kartı (logo + slogan); koyu zümrüt artık zorunlu arka plan değil.
+- **Ses**: profil müziği, zirvelerde yükselen müzik ve kalabalık, güçlü otomatik kısma, geçiş/darbe efektleri; trajedide efekt yok. Tamamı kodla sentez (ücretli servis yok).
+- **Kalite**: `tools/img_check.py` (render öncesi görsel kontrolü) ve `tools/visual_qc.py` (render sonrası ölçümler + Claude değerlendirmesi için temas sayfası; çıkış kodu 1 → planlama yok).
+- **Geriye uyum**: eski storyboard'lar çalışır; `SC('board'|'dark')` sahneleri profile göre otomatik çekime dönüşür. v1.1 görünümü: `FOOTIGMA_LEGACY=1`.
+- Kapak: `kapak.json` → `"bg": "full"` (tam ekran fotoğraf + kanca).
+
+## Hızlı başlangıç
+```
+bash setup.sh                                              # bir kez (Python paketleri, whisper modeli, OpenCV)
+python3 tools/director.py videolar/<klasör> <seri>         # seri + anlatıcı + görsel dil
+python3 tools/viral.py voice videolar/<klasör>             # seslendirme + kelime zamanları
+python3 tools/img_check.py videolar/<klasör>               # görsel kontrolü
+bash sinematik/motor/uret.sh videolar/<klasör> stills      # kontrol kareleri
+bash sinematik/motor/uret.sh videolar/<klasör> final       # video.mp4
+python3 tools/visual_qc.py videolar/<klasör>               # kalite kapısı
+```
+Örnek v1.2 storyboard: `videolar/2026-11-30-istanbul-2005-v12/build/storyboard.py`.
+
+---
 
 > **Bu sürüm FOOTIGMA'ya uyarlandı (29 Kasım 2026).** İngilizce global futbol belgesel kısaları: günde 1 video, 45-65 sn, 1080x1920, bağlı platformlar (şu an Instagram, TikTok, YouTube) 21:00 Europe/Istanbul'da tek paylaşım. Tam otomatik (soru sormaz). Görseller önce Wikimedia Commons'tan (`tools/cdl.py`, lisans bilgisiyle), bulunamazsa Yandex'ten (`tools/ydl.py`). Motor zümrüt/altın/siyah FOOTIGMA renklerinde; skor tabelası (`SB`), taktik tahtası (`TB`), futbol grafikleri (`FX`) ve kelime kelime altyazı eklendi.
 >

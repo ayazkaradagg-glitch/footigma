@@ -17,5 +17,7 @@ const { chromium } = require('playwright'); const { spawn } = require('child_pro
     for (let f = f0; f < f1; f++) { const d = await page.evaluate(f => { renderFrame(f); return grab(.94); }, f); if (!ff.stdin.write(Buffer.from(d.split(',')[1], 'base64'))) await new Promise(r => ff.stdin.once('drain', r)); if ((f - f0) % 30 === 0) console.log(`kare ${f}/${f1} ${((Date.now() - t0) / 1000).toFixed(0)} sn`); }
     ff.stdin.end(); await new Promise((r,j) => ff.on('close', code => code === 0 ? r() : j(new Error('ffmpeg exit '+code))));
   }
+  // motorun çizim sırasında topladığı uyarılar (sığmayan yazı, düşük çözünürlük...) kalite kontrolü için
+  try { const w = await page.evaluate(() => [...(window.WARN || [])]); if (w.length) { fs.mkdirSync(path.join(dir, 'build'), { recursive: true }); fs.writeFileSync(path.join(dir, 'build', `warn_${mode === 'stills' ? 'stills' : process.argv[4]}.json`), JSON.stringify(w)); } } catch (e) {}
   await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

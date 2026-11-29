@@ -31,5 +31,9 @@ FOOTIGMA'nın henüz kendi verisi yok. Aşağıdaki kurallar, kitin geldiği Tü
 - Yayın 21:00 Istanbul (18:00 UK) tek slot. İlk 2 hafta sonra `getBestTimeToPostByNetwork` ile karşılaştır.
 - Commons görselli videolar ile Yandex görselli videolar arasında fark (izlenme, kısıtlama, telif bildirimi) kaydedilsin.
 
+## v1.2 ölçümleri (29 Kasım 2026, tools/visual_qc.py)
+- Eski İstanbul videosu (v1.1, ilk deneme, yayınlanmadı): ana bölümün %44'ü aşırı karanlık (ort. parlaklık < 34), ortalama parlaklık 35/255, kompozisyon: pano 9 / karanlık 6, 4 geçişte görüntü kaybı. v1.2 hedefi: karanlık kare < %10, ort. parlaklık >= 55, art arda en fazla 2 aynı kompozisyon, geçişte kayıp yok.
+- Hipotez (veriyle doğrulanacak): tam ekran net yüz + büyük kanca başlığıyla açılan v1.2 videoları, pano açılışlı v1.1'e göre ilk 3 sn'de daha çok izleyici tutar. İlk 5 v1.2 videosunun IG ilk-3-sn oranı buraya yazılsın.
+
 ## Kanıt günlüğü
 Tarih | Platform | Örneklem | Metrik | Gözlem | Yeni kural / test

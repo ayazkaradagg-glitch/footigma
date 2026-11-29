@@ -10,6 +10,31 @@ spec = json.load(open(sys.argv[1])); base = os.path.dirname(os.path.abspath(sys.
 W, H = spec.get('size', [1080, 1920])  # yatay kapak için "size": [1920, 1080]
 R = random.Random(7)
 
+if spec.get('bg') == 'full':   # v1.2: tam ekran fotoğraf + büyük kanca yazısı (pano yok)
+    ph = ImageOps.exif_transpose(Image.open(os.path.join(base, spec['photo']))).convert('RGB')
+    f = spec.get('focus')
+    if not f:
+        try: f = json.load(open(os.path.join(base, 'build', 'imgs.json')))['meta'][os.path.splitext(os.path.basename(spec['photo']))[0]]['focus']
+        except Exception: f = [.5, .38]
+    s = max(W / ph.width, H / ph.height) * spec.get('zoom', 1.0); dw, dh = int(ph.width * s), int(ph.height * s); ph = ph.resize((dw, dh), Image.LANCZOS)
+    x = int(min(0, max(W - dw, W / 2 - f[0] * dw))); y = int(min(0, max(H - dh, H * .38 - f[1] * dh)))
+    im = Image.new('RGB', (W, H)); im.paste(ph, (x, y))
+    im = ImageEnhance.Contrast(im).enhance(spec.get('contrast', 1.12)); im = ImageEnhance.Color(im).enhance(0 if spec.get('mono') else spec.get('saturate', 1.05)); im = ImageEnhance.Brightness(im).enhance(spec.get('brightness', 1.04))
+    sh = Image.new('L', (1, 256)); [sh.putpixel((0, i), int(255 * max(0, (i / 255 - .42) / .58) ** 1.4 * .92)) for i in range(256)]
+    im = Image.composite(Image.new('RGB', (W, H), (0, 0, 0)), im, sh.resize((W, H)))
+    d = ImageDraw.Draw(im); gold = (201, 166, 107)
+    fl = ImageFont.truetype(F + 'Cinzel.ttf', int(W * .034)); d.text((int(W * .065), int(H * .055)), 'FOOTIGMA', font=fl, fill=gold)
+    lines = spec['title']; size = spec.get('title_size', 150); ft = ImageFont.truetype(F + 'Oswald.ttf', size); ft.set_variation_by_axes([700])
+    while max(d.textlength(l, font=ft) for l in lines) > W * .86 and size > 70: size -= 6; ft = ImageFont.truetype(F + 'Oswald.ttf', size); ft.set_variation_by_axes([700])
+    y0 = spec.get('title_y', int(H * .80 - len(lines) * size * 1.12))
+    if spec.get('name'):
+        fn = ImageFont.truetype(F + 'PlexMonoSemi.ttf', 40); tw = d.textlength(spec['name'], font=fn); d.rectangle((int(W * .07), y0 - 92, int(W * .07) + tw + 48, y0 - 30), fill=gold); d.text((int(W * .07) + 24, y0 - 84), spec['name'], font=fn, fill=(11, 11, 11))
+    for i, l in enumerate(lines):
+        tw = d.textlength(l, font=ft); xx = (W - tw) / 2; yy = y0 + i * size * 1.12
+        if spec.get('title_red') == i + 1: d.rectangle((xx - 26, yy + size * .1, xx + tw + 26, yy + size * 1.16), fill=gold); d.text((xx, yy), l, font=ft, fill=(11, 11, 11))
+        else: d.text((xx, yy), l, font=ft, fill=(255, 255, 255), stroke_width=6, stroke_fill=(0, 0, 0))
+    im.save(sys.argv[2], quality=93); print('kapak (full):', sys.argv[2]); sys.exit(0)
+
 def cork():
     im = Image.new('RGB', (W, H), (20, 45, 35)); d = ImageDraw.Draw(im)
     cols = [(11, 15, 13), (25, 56, 43), (16, 37, 28), (41, 72, 58), (32, 59, 48)]

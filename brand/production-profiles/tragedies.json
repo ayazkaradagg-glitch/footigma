@@ -1,0 +1,56 @@
+{
+  "series": "tragedies",
+  "voice": "chronicler",
+  "music": "memorial",
+  "transition": 1.0,
+  "beat_seconds": 6,
+  "caption_words": 5,
+  "accent": "#E0E0E0",
+  "ai_allowed": false,
+  "camera_drift": 0.02,
+  "look": {
+    "grade": {
+      "brightness": 1.04,
+      "contrast": 1.0,
+      "saturate": 0.2,
+      "sepia": 0.05,
+      "tint": "rgba(0,0,0,0)"
+    },
+    "color": true,
+    "vignette": 0.42,
+    "bg": [
+      "#08090A",
+      "#1B1E20"
+    ],
+    "transition": {
+      "type": "dip",
+      "dur": 1.0
+    },
+    "kenburns": 0.03,
+    "pan": 0.015,
+    "layouts": {
+      "full": 3,
+      "blur": 3,
+      "type": 1,
+      "parallax": 0,
+      "split": 0,
+      "board": 0
+    },
+    "board": false,
+    "captions": {
+      "style": "stroke",
+      "anim": "fade",
+      "highlight": "#FFFFFF",
+      "words": 5,
+      "size": 0.058
+    },
+    "overlays": {
+      "grain": 0.06,
+      "leaks": 0,
+      "particles": "none",
+      "flash": false
+    },
+    "endcard": 3.0,
+    "type_style": "fade"
+  }
+}

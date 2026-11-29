@@ -11,7 +11,7 @@ MOTOR=$(cd "$(dirname "$0")" && pwd)
 D=$(cd "$1" && pwd); MODE=${2:-final}
 export NODE_PATH=$MOTOR/../../vendor/claude-animation-skills/kit/node_modules:/opt/node22/lib/node_modules${NODE_PATH:+:$NODE_PATH}
 # Chromium yolu: CHROME ortam değişkeni, yoksa bulut oturumundaki /opt/pw-browsers/chromium, o da yoksa Playwright'ın kendi tarayıcısı
-if [ -z "${CHROME:-}" ] && [ -x /opt/pw-browsers/chromium ]; then CHROME=/opt/pw-browsers/chromium; fi
+if [ -z "${CHROME:-}" ] && [ -f /opt/pw-browsers/chromium ] && [ -x /opt/pw-browsers/chromium ]; then CHROME=/opt/pw-browsers/chromium; fi  # klasörse Playwright kendi tarayıcısını bulur
 if [ -n "${CHROME:-}" ]; then export CHROME; fi
 REL=$(python3 -c "import os,sys;print(os.path.relpath(sys.argv[1],sys.argv[2]))" "$MOTOR" "$D")
 cat > "$D/index.html" <<EOF
@@ -21,8 +21,9 @@ cat > "$D/index.html" <<EOF
 @font-face{font-family:"Special Elite";src:url($REL/fonts/SpecialElite.ttf)}
 @font-face{font-family:"Cormorant Garamond";font-weight:300 700;src:url($REL/fonts/CormorantGaramond.ttf)}
 @font-face{font-family:Oswald;font-weight:200 700;src:url($REL/fonts/Oswald.ttf)}
+@font-face{font-family:Cinzel;font-weight:400 900;src:url($REL/fonts/Cinzel.ttf)}
 body{margin:0;background:#000}</style></head><body><canvas id="c"></canvas>
-<script src="$REL/geo/world.js"></script><script src="sahne.js"></script><script src="$REL/dosya.js"></script>
+<script src="$REL/geo/world.js"></script><script src="sahne.js"></script><script src="$REL/dosya.js"></script><script src="$REL/shots.js"></script>
 </body></html>
 EOF
 if [ -n "$YATAY" ]; then echo '{"w":1920,"h":1080,"fps":30}' > "$D/format.json"; export YATAY_HERE=1 GRAIN=${GRAIN:-.04}; KW=1920; KH=1080

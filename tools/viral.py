@@ -26,9 +26,12 @@ def duration(f):
 
 def voice(d):
     b = os.path.join(d, "build"); os.makedirs(b, exist_ok=True)
-    mp3 = os.path.join(b, "voice.mp3")
+    mp3 = os.path.join(b, "voice.mp3"); raw = os.path.join(b, "voice_raw.mp3")
     if not os.path.exists(mp3):
-        run([PY, os.path.join(TOOLS, "tts.py"), os.path.join(d, "tts.txt"), mp3])
+        if not os.path.exists(raw):
+            run([PY, os.path.join(TOOLS, "tts.py"), os.path.join(d, "tts.txt"), raw], env=dict(os.environ, FOOTIGMA_VIDEO_DIR=os.path.abspath(d)))
+        if os.environ.get("FOOTIGMA_NO_TRIM") == "1": shutil.copy(raw, mp3)
+        else: run([PY, os.path.join(TOOLS, "trim_pauses.py"), raw, mp3])  # uzun sessizlikleri kısalt
     run([PY, os.path.join(TOOLS, "strip_tags.py"), os.path.join(d, "tts.txt"), os.path.join(d, "script.txt")])
     lf = os.path.join(d, "lang.txt")
     lang = open(lf).read().strip() if os.path.exists(lf) else "en"

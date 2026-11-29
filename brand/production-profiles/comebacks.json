@@ -1,0 +1,56 @@
+{
+  "series": "comebacks",
+  "voice": "commentator",
+  "music": "epic",
+  "transition": 0.3,
+  "beat_seconds": 2.5,
+  "caption_words": 3,
+  "accent": "#E2C58B",
+  "ai_allowed": true,
+  "camera_drift": 0.08,
+  "look": {
+    "grade": {
+      "brightness": 1.1,
+      "contrast": 1.12,
+      "saturate": 1.15,
+      "sepia": 0,
+      "tint": "rgba(255,190,110,.10)"
+    },
+    "color": true,
+    "vignette": 0.35,
+    "bg": [
+      "#0A0A0A",
+      "#3A0D0D"
+    ],
+    "transition": {
+      "type": "push",
+      "dur": 0.3
+    },
+    "kenburns": 0.09,
+    "pan": 0.05,
+    "layouts": {
+      "full": 3,
+      "blur": 2,
+      "parallax": 1,
+      "type": 3,
+      "split": 1,
+      "board": 0
+    },
+    "board": false,
+    "captions": {
+      "style": "box",
+      "anim": "pop",
+      "highlight": "#F2C24E",
+      "words": 3,
+      "size": 0.066
+    },
+    "overlays": {
+      "grain": 0.06,
+      "leaks": 0.12,
+      "particles": "confetti",
+      "flash": true
+    },
+    "endcard": 2.4,
+    "type_style": "slam"
+  }
+}

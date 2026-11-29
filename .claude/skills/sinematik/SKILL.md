@@ -8,6 +8,59 @@ description: Verilen futbol konusundan (FOOTIGMA, İngilizce), tamamen kodla çi
 Motor: `sinematik/motor/` (`core.js` kamera + dünya + efektler, `render.js` Playwright ile kare kare MP4, `geo/avrupa.js` Natural Earth kara/göl/nehir verisi, `fonts/` Cinzel, Playfair Display Italic, Caveat).
 Örnek: `sinematik/ornekler/kanuni-viyana-demo/` (15 sn, 21:9, 3840x1646, 30 fps; kullanıcının beğendiği ilk video) — yeni videoya bu klasörü kopyalayarak başla, formatı dikeye çevir.
 
+## v1.2 çekim katmanı (29 Kasım 2026) — ÖNCELİKLİ
+FOOTIGMA Automation Kit v1.2 ile video artık "pano üstünde fotoğraf" sunumu değil: her sahne profile ve hikâyeye göre seçilen **tam ekran bir çekimdir**. Aşağıdaki "dosya" stili kuralları yalnızca pano (gizem/araştırma) sahneleri için geçerlidir; çakışırsa bu bölüm kazanır. Önce `.claude/skills/director/SKILL.md` ile seriyi seç (`production.json`).
+
+### Kompozisyonlar: `SH(layout, 'ilk kelimeler', items=[...], img=..., ...)`
+| layout | Ne | Ne zaman |
+|---|---|---|
+| `full` | Görsel bütün dikey ekranı kaplar; akıllı kırpma (yüz/odak `build/imgs.json`), Ken Burns | ikonik an, net yüz, kanca karesi (görsel kısa kenarı >= 1000 px) |
+| `blur` | Aynı görselin bulanık, karartılmış büyütmesi arka planda; görsel net ve oranı bozulmadan ortada | yatay ya da küçük görseller, belgeler |
+| `parallax` | Bulanık arka plan ve öndeki görsel ters yönlerde, farklı hızlarda kayar; ışık katmanı | duygusal / nostaljik anlar (`img2` verilirse arka plan o olur) |
+| `split` | Üst yarı `img`, alt yarı `img2`; takım renkleri (`colors`), etiketler (`labels`), VS rozeti | iki oyuncu, iki takım, önce/sonra |
+| `type` | Büyük dinamik tipografi, sayaç ya da grafik; profil renginde arka plan (görsel verilirse bulanık arka plan) | skor, istatistik, soru, kapanış repliği |
+| `auto` | Yönetmen seçer (profil ağırlıkları + görsel oranı/çözünürlüğü + art arda aynı olmama) | emin değilsen |
+
+Parametreler: `img`, `img2`, `move` (`in/out/left/right/up/down/still`), `kb` (zoom miktarı), `focus=[x,y]` (0-1, otomatik odağı ezer), `focus2`, `color=False` (siyah-beyaz), `grade={'brightness':..}`, `bg=['#koyu','#açık']`, `colors=['#takım1','#takım2']`, `labels=['ÜST','ALT']`, `tr` (`cut/fade/push/zoom/flash/dip/glitch` ya da `{'type':..,'dur':..}`), `peak=True` (gol/kupa: flaş+parçacık+kalabalık), `fx` (`dust/confetti/sparks/none`), `reveal` (`wipe/iris/blinds`), `year`, `lead`, `glitch`, `boom`.
+
+### Ekran öğeleri (items)
+- `K(at, 'METİN\nİKİNCİ SATIR', size=150, style=None, color=None, slot=None, y=None, sub=None, until=None)` — dinamik tipografi. `style`: `slam`, `rise`, `stamp`, `type`, `fade` (varsayılan profilden). `*kelime*` vurgu renginde. Ekrana sığmazsa otomatik küçülür.
+- `N(at, 0, 6, suffix=' MIN', sub='THREE GOALS', dur=1.2)` — sayaç (prefix, suffix, dec).
+- `LT(at, 'STEVEN GERRARD', sub='LIVERPOOL · CAPTAIN')` — isim bandı (alt üçte bir).
+- `G(kind, at, **p)` — yayın tarzı futbol grafikleri:
+  - `G('score', at, home='MIL', away='LIV', score='3-1', prev='3-0', minute="54'", label='FINAL', colors=['#FB090B','#C8102E'], event='GOAL')` — değişen skor rakamı animasyonla döner, gol rozeti.
+  - `G('clock', at, frm=0, to=54, dur=1.4, label='MINUTE', seconds=False)` — maç saati (frm/to dakika).
+  - `G('versus', at, names=['Messi','Ronaldo'], subs=['BARCELONA','REAL MADRID'], imgs=['messi','ronaldo'], colors=[..])`
+  - `G('stats', at, names=['Liverpool','Milan'], rows=[['Shots',14,15],['Possession',48,52]], colors=[..])` — gerçek, kaynaklı sayılar.
+  - `G('career', at, nodes=[[1998,'LIVERPOOL'],[2015,'LA GALAXY']], focus=0)` / `G('timeline', ...)` aynı.
+  - `G('trophy', at, title='Champions of Europe', sub='ISTANBUL · 2005')`
+  - `G('player', at, img='gerrard', name='Steven Gerrard', sub='LIVERPOOL · CAPTAIN', lines=[['Apps',710],['Goals',186]])`
+  - `G('tactic', at, players=[[x,y,takım,numara],..], arrows=[[x1,y1,x2,y2],..], ball=[[x,y],..], colors=[..], title='..', verified=False)` — dikey saha; doğrulanmamışsa "SCHEMATIC".
+  - `G('transfer', at, frm='Santos', to='Barcelona', fee='€88M', year=2013)` (frm/to kulüp adları)
+- Yuvalar (otomatik): logo %7 | skor %16,5 | üst başlık %25 | görsel odağı %41 | alt başlık %53,5 | isim bandı %65,5 | altyazı %73,5. Aynı yuvadaki sonraki öğe öncekinin yerini alır. Elle: `slot='top'|'mid'|'low'` ya da `y=0.3`.
+
+### Otomatik olanlar (her videoda)
+- Profil renk derecelendirmesi, vinyet, ton; Ken Burns kamera; profil geçişi; zirvede flaş/parçacık.
+- Altyazı: anlamlı kısa parçalar (profil kelime sayısı, en fazla 2 satır, ~20 karakter/satır), kelime kelime senkron, isimler ve sayılar vurgu renginde, güvenli alanda (yükseklik %68-%79, genişlik %8-%86). Ek vurgu: storyboard'da `HIGHLIGHT = ['Dudek', ...]`.
+- Sol üstte küçük FOOTIGMA yazısı (görselleri kapatmaz); sonda 2-3 sn kapanış kartı: logo + "EVERY LEGEND HIDES A STORY".
+- Eski `SC('board'|'dark', ...)` sahneleri, profil pano izni vermiyorsa (ya da pano oranı %40'ı geçiyorsa / art arda ise) otomatik olarak çekime dönüştürülür; ilk sahne her zaman tam ekran kanca karesidir. Zorlamak için `SC(..., board=True)`.
+- Alt zaman şeridi artık varsayılan olarak kapalı (`TL_SHOW = True` ile açılır).
+- v1.1 görünümünü birebir üretmek için: `FOOTIGMA_LEGACY=1 bash sinematik/motor/uret.sh ...`
+
+### Örnek (v1.2)
+```python
+SH('full', 'Liverpool were 3-0 down', img='gerrard', move='in', lead=0, items=[
+    K('Liverpool were', 'LIVERPOOL\n*3-0* DOWN', 170),
+    G('score', 'at half-time', home='MIL', away='LIV', score='3-0', minute='HALF-TIME', colors=['#FB090B', '#C8102E']),
+])
+SH('split', 'Paolo Maldini scored', img='maldini', img2='crespo', labels=['Maldini 1\'', 'Crespo 39\' 44\''], colors=['#FB090B', '#111111'])
+SH('type', 'Three goals in six minutes', items=[N('Three goals', 0, 6, suffix=' MIN', sub='THREE GOALS')], peak=True)
+```
+Tam örnek: `videolar/2026-11-30-istanbul-2005-v12/build/storyboard.py`.
+
+### Kontrol
+`bash sinematik/motor/uret.sh <klasör> stills` → `stills/_sayfa.jpg` (Read ile bak). Final render sonrası `python3 tools/visual_qc.py <klasör>` (bkz. viral SKILL adım 6).
+
 ## Kullanıcının asıl isteği (aynen uygulanacak şablon)
 Aşağıdaki şablondaki köşeli parantezli yerleri **kullanıcıya sormadan** konuya göre doldur (kullanıcı "bana hiçbir şey sorma" dedi):
 

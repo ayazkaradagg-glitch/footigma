@@ -20,12 +20,15 @@ Argüman yoksa `takvim.md`'de tarihi **bugün** (Europe/Istanbul) olan `bekliyor
 ## 0. Hazırlık (her yeni oturumda)
 1. `/home/user/footigma` yoksa: `add_repo` (owner `ayazkaradagg-glitch`, repo `footigma`, access `push`), sonra `git clone https://github.com/ayazkaradagg-glitch/footigma /home/user/footigma`.
 2. `cd /home/user/footigma && git pull origin main`.
-3. `python3 -c "import faster_whisper, scipy, soundfile"` başarısızsa `./setup.sh`.
-4. `ELEVENLABS_API_KEY` ve `ELEVENLABS_VOICE_ID` ortam değişkeninde ya da `/home/user/footigma/.env` dosyasında olmalı. Yoksa ses adımını yapma, raporda "ElevenLabs anahtarı/ses kimliği bulunamadı" yaz. Anahtarı asla depoya, ekrana ya da rapora yazma.
+3. `python3 -c "import faster_whisper, scipy"` başarısızsa `./setup.sh` (OpenCV de kurar; yüz odaklı kırpma için, yoksa yedek yöntem çalışır).
+4. `ELEVENLABS_API_KEY` ve en az `ELEVENLABS_VOICE_ID` ortam değişkeninde ya da `/home/user/footigma/.env` dosyasında olmalı. Dört anlatıcı için ayrıca `ELEVENLABS_VOICE_MYSTERY`, `_COMMENTATOR`, `_STORYTELLER`, `_CHRONICLER` tanımlanabilir; tanımlı değilse `ELEVENLABS_VOICE_ID` kullanılır. Anahtar yoksa ses adımını yapma, raporda "ElevenLabs anahtarı/ses kimliği bulunamadı" yaz. Anahtarı asla depoya, ekrana ya da rapora yazma.
 5. Metricool: brand id `8426446`, saat dilimi `Europe/Istanbul`. `getScheduledPosts` ile bugünün 21:00 slotunda zaten paylaşım var mı bak; varsa yeniden üretme ve planlama.
 
 ## 1. Klasör
 `videolar/<YYYY-MM-DD>-<kısa-slug>/` (ör. `videolar/2026-12-01-istanbul-2005/`). İçinde `build/`, `img/`, `lang.txt` = `en`. Takvimde Klasör sütununu doldur.
+
+## 1b. Director: seri ve yön (zorunlu, seslendirmeden önce)
+Konuyu araştırdıktan sonra `.claude/skills/director/SKILL.md`'yi uygula: `python3 tools/director.py videolar/<klasör> <seri>` (mysteries, comebacks, legendary-moments, untold-stories, dark-side, tragedies, rivalries, forgotten-legends) ve kısa `direction.md`. Seri; anlatıcıyı, müziği, renkleri, geçişleri, kamera hareketini, altyazı stilini ve kompozisyon havuzunu belirler.
 
 ## 2. Araştırma + metin (`tts.txt`)
 - **Önce `ogrenimler.md`'yi oku**; oradaki derslere uy. Bu bölümle çelişirse `ogrenimler.md` kazanır.
@@ -50,7 +53,7 @@ Argüman yoksa `takvim.md`'de tarihi **bugün** (Europe/Istanbul) olan `bekliyor
 ```
 python3 tools/viral.py voice videolar/<klasör>
 ```
-`build/voice.mp3` (ELEVENLABS_VOICE_ID sesi, `eleven_v4`), `script.txt` (etiketsiz) ve `build/aligned.json` üretir. voice.mp3 varsa TTS atlanır; metni değiştirdiysen önce `build/voice.mp3`, `build/words.json`, `build/aligned.json` dosyalarını sil. Süre 65 sn'yi geçerse metni kısalt (en fazla %6 `atempo` hızlandırma kabul). Kalan karakter: `GET https://api.elevenlabs.io/v1/user/subscription`.
+`build/voice_raw.mp3` (profil anlatıcısı: `python3 tools/voice_selector.py videolar/<klasör>` ile kontrol, ses ayarları `brand/voices.json`) → uzun sessizlikler kısaltılmış `build/voice.mp3` (`tools/trim_pauses.py`: baş 0,06 sn, cümle arası en fazla 0,45 sn; kapatmak için `FOOTIGMA_NO_TRIM=1`), `script.txt` (etiketsiz) ve `build/aligned.json` üretir. voice.mp3 varsa TTS atlanır; metni değiştirdiysen önce `build/voice.mp3`, `build/voice_raw.mp3`, `build/words.json`, `build/aligned.json` dosyalarını sil. Süre 65 sn'yi geçerse metni kısalt (en fazla %6 `atempo` hızlandırma kabul). Yanlış okunan bir isim duyarsan `brand/pronunciations.json` → `map`'e ekle (yalnız seslendirmeye uygulanır). Kalan karakter: `GET https://api.elevenlabs.io/v1/user/subscription`.
 
 ## 4. Görseller (önce Commons, sonra Yandex)
 Adı geçen her kişi, kulüp, stadyum ve olay için gerçek görsel. Sıra:
@@ -60,8 +63,10 @@ Adı geçen her kişi, kulüp, stadyum ve olay için gerçek görsel. Sıra:
 - `python3 tools/sheet.py sheet.jpg <dosyalar...>` ile temas sayfası yap, Read ile bak. Seçim kuralları:
   - Doğru kişi/olay olduğunu doğrula (forma numarası, kulüp, yıl). Yanlış oyuncu kullanmaktansa grafik kullan.
   - **Filigranlı (Getty, AP, Reuters, PA, Alamy, Shutterstock), ajans künyeli ya da TV yayınından alınmış karelerden kaçın.** Yapay zekâ üretimi görsel kullanma.
-  - Görsel bulunamayan anlar için kodla çizilen bileşenleri kullan: `SB` skor tabelası, `TB` taktik tahtası, `FX` (trophy, versus, career...), harita (`map`).
+  - Görsel bulunamayan anlar için boş ekran yerine kodla çizilen bileşenleri kullan: `G('score'|'clock'|'versus'|'stats'|'career'|'trophy'|'player'|'tactic'|'transfer', ...)`, `K` (büyük tipografi), `N` (sayaç), harita (`map`).
+  - Her sahne için ayrı, bağlama uygun sorgu yaz (kişi + kulüp + yıl + olay, ör. `"Jerzy Dudek Liverpool 2005"`); dönem uyumu önemli (2005 hikâyesinde 2005 formaları).
 - Seçilenleri `videolar/<klasör>/img/<anahtar>.jpg` olarak kopyala. `README.md`'ye **her görsel için** kaynak sayfa URL'si ve (varsa) lisans/yazar yaz; Yandex'ten gelenleri "Yandex – <orijinal URL>" diye işaretle.
+- **Görsel kontrolü (zorunlu):** `python3 tools/img_check.py videolar/<klasör>` → çözünürlük, netlik, en-boy oranı, aynı/benzer fotoğraf, gereksiz tekrar. Kısa kenarı 500 px altı görsel kullanılmaz; 900 px altı tam ekran (`full`) yapılmaz (yönetmen otomatik `blur`/`parallax` seçer). Hiçbir görsel esnetilmez; kırpma odak noktasına göre yapılır.
 
 ## 5. Sinematik sahne (`build/storyboard.py`) — varsayılan
 Motor: `sinematik/motor/dosya.js`; derleyici `sinematik/motor/derle.py`; hat `sinematik/motor/uret.sh`. Örnekler: `sinematik/ornekler/salih-bozok/build/storyboard.py` (11 dk, harita dahil).
@@ -83,9 +88,9 @@ SC('board', 'Sahnenin ilk kelimeleri', [            # mekân: 'board' (zümrüt 
 SC('map', 'kelime', [RT('kelime', ['istanbul', 'ankara'], 1.2), GD('kelime', 'ankara', 'ANKARA', square=True)],
    cam=[(-.4, 'istanbul', .2), ('kelime', 'ankara', .3)])    # şehirler: derle.py içindeki PL sözlüğü (yoksa [lon, lat])
 ```
-Kurallar (öğrenimlerden): **ilk sahne `board` + net yüzlü polaroid (w=1000, yüze yakın crop, shift=-1.2) + kanca yazısı `TI(..., font='cond')` (kalın Oswald, ≥150 punto, shift=-1.2), karanlıktan yavaş açılış yok, ilk karede ince serif başlık yok** (öğrenim 30, 32, 47); her cümlenin tek kahramanı; ortadaki "sen olsan?" `dark` sahnede büyük yazı; sözler/alıntılar `DC` belge + altında tam metin `TI`; kamera derleyicide otomatik (odak + pano sonu geri çekilme).
+**v1.2:** storyboard `.claude/skills/sinematik/SKILL.md` → "v1.2 çekim katmanı" API'siyle yazılır (`SH`, `K`, `N`, `LT`, `G`). Yukarıdaki pano örneği yalnızca gizem/araştırma sahneleri içindir; profil izin vermiyorsa derleyici `SC('board'|'dark')` sahnelerini otomatik tam ekran çekime çevirir. Kurallar: **ilk sahne `SH('full', ...)` net yüz + büyük kanca başlığı `K(...)` (ilk karede, `lead=0`)**, karanlıktan/logodan açılış yok; her cümlenin tek kahramanı; art arda aynı kompozisyon yok; skor/gol/kupa anları `G('score'...)`/`G('trophy'...)` + `peak=True`; ortadaki "would you?" sorusu `type` sahnede büyük yazı; kapanış repliği `type` sahnede (slogan kartı motor tarafından otomatik eklenir, storyboard'a yazma).
 Kontrol: `bash sinematik/motor/uret.sh videolar/<klasör> stills` → `videolar/<klasör>/stills/_sayfa.jpg`'yi Read ile incele (yazı taşması, boş pano, yüzü örten yazı); storyboard'u düzelt, yeniden `stills`.
-- **Kapak (zorunlu):** `kapak.json` (dosya stili; `bg: cork|dark`, `photo`, `crop`, `name`, `title[2]`, `title_red`, `stamp` ≤16 karakter; `motor/kapak.py` dokümanına bak). Son 7 videonun kapaklarıyla aynı düzeni art arda kullanma. `uret.sh final` kapağı ilk 2 kareye gömer.
+- **Kapak (zorunlu):** varsayılan `kapak.json` = `{"bg": "full", "photo": "img/<net-yüz>.jpg", "name": "OYUNCU ADI", "title": ["KANCA", "İKİNCİ SATIR"], "title_red": 2}` (tam ekran fotoğraf, odak otomatik, altın vurgu satırı). Pano stili (`bg: cork|dark`, `stamp`, `tag_big`) yalnızca gizem/araştırma videolarında. Son 7 videonun kapaklarıyla aynı düzeni art arda kullanma. `uret.sh final` kapağı ilk 2 kareye gömer.
 
 
 **Futbol bileşenleri (FOOTIGMA, `derle.py`):**
@@ -95,10 +100,20 @@ TB('kelime', [[.2,.5,'#C9A66B'],[.6,.4,'#F5F5F5']], [[.2,.5,.6,.4]])   # taktik 
 FX('kelime', 'versus', 'THE RIVALRY', ['MESSI','RONALDO'])  # kind: trophy, clock, player, versus, quote, jersey, ticket, career, news, evidence (en fazla 3-4 kısa satır)
 ```
 `news`/`ticket` özgün editoryal grafiktir; gerçek gazete ya da bilet gibi sunulmaz. `quote` yalnız kaynağı olan bir söz için.
-Altyazı (kelime kelime, 3'lü gruplar) ve FOOTIGMA yazısı motor tarafından otomatik çizilir. Klasöre `profile.json` (ör. `{"caption_words": 2, "camera_drift": .03}`) koyarak değiştirilebilir.
+Altyazı (profil stilinde, en fazla 2 satır, isim/sayı vurgulu), sol üstte küçük FOOTIGMA yazısı ve 2-3 sn kapanış kartı motor tarafından otomatik çizilir. Ayar: `production.json` → `overrides.look.captions` (ör. `{"words": 2}`).
 
 ## 6. Render
 `bash sinematik/motor/uret.sh videolar/<klasör> final` (60 sn ≈ 4-5 dk; yarıda kalırsa aynı komut kaldığı yerden sürer) → `video.mp4` (< 90 MB) + `kapak.jpg`. Arka planda çalıştır. Bitince 3-4 kare çıkarıp bak (ilk kare kapak, ikinci saniyede yüz + kanca).
+Render'ı `run_in_background` ile başlat ve bitiş bildirimini bekle; `pgrep -f "uret.sh"` ile bekleme döngüsü kurma (kendi komut satırını eşleştirir, döngü hiç bitmez).
+
+### 6b. Görsel kalite kontrolü (zorunlu, planlama kapısı)
+```
+python3 tools/visual_qc.py videolar/<klasör>
+```
+Ölçülenler (kesin): siyah/aşırı karanlık kare oranı, ortalama parlaklık, boş alan, benzer sahneler, art arda aynı kompozisyon, pano oranı, aynı görsel tekrarı, görsel çözünürlüğü (img_report), geçişte görüntü kaybı, motor uyarıları (sığmayan yazı, uzun altyazı, küçük görsel), altyazı varlığı ve senkronu, ses yüksekliği (-14 ±2,5 LUFS), kapanış kartı, çözünürlük. Çıktı `build/qc_visual.md` + `build/qc_sheet.jpg`.
+- Çıkış kodu **1 (BAŞARISIZ)** → video **planlanmaz**; sorunu düzelt (storyboard/görsel/ses), yeniden render, yeniden kontrol. İki denemede geçmezse planlama yapma, raporda nedenini yaz.
+- Çıkış kodu **2 (UYARI)** → uyarıları değerlendir; yayın kalitesini düşürüyorsa düzelt, değilse raporda yaz.
+- Sonra `build/qc_sheet.jpg`'ye Read ile bak ve `qc_visual.md`'deki "Claude görsel değerlendirmesi" bölümünü doldur (ilk 3 sn, çeşitlilik, atmosfer, animasyon, altyazı, tempo, doğru kişi/dönem, marka). Bu bölüm ölçüm değildir; raporda "Claude değerlendirmesi" diye ayrı yaz.
 Yedek (sinematik hat bozulursa): eski motor `scenes.py` + `python3 tools/viral.py render videolar/<klasör>` (örnekler `engine/ornekler/`, `videolar/2026-11-1*/scenes.py`).
 
 ## 7. Metinler (İngilizce)
@@ -115,6 +130,7 @@ git add videolar/<klasör> takvim.md && git add -f videolar/<klasör>/build/stor
 `curl -sI https://raw.githubusercontent.com/ayazkaradagg-glitch/footigma/main/videolar/<klasör>/video.mp4` → 200 ve doğru content-length.
 
 ## 9. Metricool'da planla (tek paylaşım, üç platform, 21:00)
+**Ön koşul:** `tools/visual_qc.py` çıkış kodu 0 ya da 2 olmalı (1 ise planlama yok).
 Markaya bağlı ağlar (29 Kasım): Instagram, TikTok, YouTube. **Facebook bağlı değil**; bağlanırsa `providers`'a `{"network":"facebook"}` ve `"facebookData": {"type": "REEL"}` ekle. Her çalıştırmada `getBrandSettings` → `networksData` ile kontrol et, bağlı olmayan ağı ekleme.
 `createScheduledPost` — blogId `8426446`, info:
 ```json

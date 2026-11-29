@@ -1,0 +1,56 @@
+{
+  "series": "dark-side",
+  "voice": "mystery",
+  "music": "suspense",
+  "transition": 0.25,
+  "beat_seconds": 3,
+  "caption_words": 4,
+  "accent": "#C9A66B",
+  "ai_allowed": true,
+  "camera_drift": 0.045,
+  "look": {
+    "grade": {
+      "brightness": 1.0,
+      "contrast": 1.18,
+      "saturate": 0.55,
+      "sepia": 0,
+      "tint": "rgba(60,80,100,.16)"
+    },
+    "color": true,
+    "vignette": 0.5,
+    "bg": [
+      "#050607",
+      "#1A1F24"
+    ],
+    "transition": {
+      "type": "glitch",
+      "dur": 0.25
+    },
+    "kenburns": 0.05,
+    "pan": 0.03,
+    "layouts": {
+      "board": 3,
+      "split": 2,
+      "type": 2,
+      "full": 1,
+      "blur": 1,
+      "parallax": 1
+    },
+    "board": true,
+    "captions": {
+      "style": "box",
+      "anim": "type",
+      "highlight": "#E0675A",
+      "words": 4,
+      "size": 0.062
+    },
+    "overlays": {
+      "grain": 0.12,
+      "leaks": 0,
+      "particles": "none",
+      "flash": false
+    },
+    "endcard": 2.4,
+    "type_style": "type"
+  }
+}

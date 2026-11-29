@@ -371,6 +371,7 @@ function drawWorld(ctx, t, sc) {
 function screenSpeed(t, K) { const a = camAt(t, K), b = camAt(t + 1 / FORMAT.fps, K), z = (a.z + b.z) / 2; return Math.hypot((b.x - a.x) * z, (b.y - a.y) * z) + Math.abs(Math.log(b.z / a.z)) * FORMAT.w * .6; }
 const bufB = document.createElement('canvas'); bufB.width = FORMAT.w; bufB.height = FORMAT.h; const b2 = bufB.getContext('2d');
 function renderSpace(ctx, t, sp, f) { // tek mekân, gerekirse hareket bulanıklığıyla
+  if (sp.s === 'shot') return drawShot(ctx, t, sp);   // v1.2 ekran uzayı çekimi (shots.js)
   const v = screenSpeed(t, keysOf(sp)), n = v > 14 ? Math.min(6, Math.ceil(v / 14)) : 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, FORMAT.w, FORMAT.h);
   if (n === 1) return drawWorld(ctx, t, sp);
@@ -387,33 +388,50 @@ function glitchFx(f, pw) { // kanal kayması + yatay dilim kaydırma + tarama ç
   out.globalAlpha = 1; out.globalCompositeOperation = 'source-over'; out.fillStyle = `rgba(255,255,255,${.05 * pw})`; for (let y = 0; y < H; y += 6) out.fillRect(0, y, W, 2);
   if (R() < .35 * pw) { out.fillStyle = `rgba(255,255,255,${.12 * pw})`; out.fillRect(0, R() * H, W, 3 + R() * 10); }
 }
+function trOf(i) { // sahneye giriş geçişi: sahnenin kendi ayarı > profil (LOOK.transition) > eski PROFILE.transition (çapraz geçiş)
+  const s = SPC[i] || {}, L = (typeof LOOK !== 'undefined' && LOOK && LOOK.transition) || null;
+  const type = (s.tr && s.tr.type) || (L && L.type) || 'legacy', dur = (s.tr && s.tr.dur != null) ? s.tr.dur : (L && L.dur != null ? L.dur : TR);
+  return { type, dur: type === 'cut' ? 0.0001 : Math.max(.0001, dur) };
+}
 function renderFrame(f) {
-  const t = f / FORMAT.fps; let i = 0; while (i < SPC.length - 1 && t >= SPC[i + 1].t - TR / 2) i++;
-  const inT = i > 0 && t < SPC[i].t + TR / 2; let cam;
+  const t = f / FORMAT.fps; let i = 0; while (i < SPC.length - 1 && t >= SPC[i + 1].t - trOf(i + 1).dur / 2) i++;
+  const TRi = trOf(i), inT = i > 0 && t < SPC[i].t + TRi.dur / 2; let cam;
   out.setTransform(1, 0, 0, 1, 0, 0); out.globalCompositeOperation = 'source-over'; out.globalAlpha = 1; out.fillStyle = '#000'; out.fillRect(0, 0, FORMAT.w, FORMAT.h);
   if (!inT) cam = renderSpace(out, t, SPC[i], f);
-  else { // mekân geçişi: eskisi hafifçe yaklaşıp kararırken yenisi karanlıktan açılır
-    const u = clamp((t - (SPC[i].t - TR / 2)) / TR), e = smooth(u);
-    renderSpace(bctx, t, SPC[i - 1], f); cam = renderSpace(b2, t, SPC[i], f);
-    const W = FORMAT.w, H = FORMAT.h, draw = (c, sc, a) => { out.globalAlpha = a; out.drawImage(c, W / 2 - W * sc / 2, H / 2 - H * sc / 2, W * sc, H * sc); };
-    draw(buf, 1 + .06 * e, 1); draw(bufB, 1.05 - .05 * e, e); out.globalAlpha = 1;
-    out.fillStyle = `rgba(0,0,0,${.6 * Math.sin(Math.PI * u)})`; out.fillRect(0, 0, W, H);
+  else {
+    const d = TRi.dur, u = clamp((t - (SPC[i].t - d / 2)) / d), e = smooth(u), W = FORMAT.w, H = FORMAT.h, ty = TRi.type;
+    const draw = (c, sc, a, dx = 0, dy = 0) => { out.globalAlpha = a; out.drawImage(c, W / 2 - W * sc / 2 + dx, H / 2 - H * sc / 2 + dy, W * sc, H * sc); };
+    const need = (ty === 'flash' || ty === 'dip' || ty === 'glitch') ? (u < .5 ? 'old' : 'new') : 'both';
+    if (need !== 'new') renderSpace(bctx, t, SPC[i - 1], f); if (need !== 'old') cam = renderSpace(b2, t, SPC[i], f); else cam = { x: 0, y: 0, z: 1 };
+    if (ty === 'legacy') { // v1.1 davranışı: eskisi yaklaşıp kararırken yenisi açılır
+      draw(buf, 1 + .06 * e, 1); draw(bufB, 1.05 - .05 * e, e); out.globalAlpha = 1; out.fillStyle = `rgba(0,0,0,${.6 * Math.sin(Math.PI * u)})`; out.fillRect(0, 0, W, H);
+    } else if (ty === 'fade') { draw(buf, 1, 1); draw(bufB, 1, e); }
+    else if (ty === 'push') { const k = easeInOut(u); draw(buf, 1, 1, 0, -H * k); draw(bufB, 1, 1, 0, H * (1 - k)); }
+    else if (ty === 'zoom') { draw(buf, 1 + .28 * e, 1 - smooth(u * 1.7)); draw(bufB, 1.14 - .14 * easeOut(u), smooth(u * 1.5)); }
+    else if (ty === 'flash') { draw(u < .5 ? buf : bufB, 1, 1); out.globalAlpha = 1; out.fillStyle = `rgba(255,250,238,${.92 * Math.pow(1 - Math.abs(u - .5) * 2, 2)})`; out.fillRect(0, 0, W, H); }
+    else if (ty === 'dip') { draw(u < .5 ? buf : bufB, 1, 1); out.globalAlpha = 1; out.fillStyle = `rgba(0,0,0,${1 - Math.abs(u - .5) * 2})`; out.fillRect(0, 0, W, H); }
+    else if (ty === 'glitch') { draw(u < .5 ? buf : bufB, 1, 1); }
+    else { draw(buf, 1, 1); draw(bufB, 1, e); }
+    out.globalAlpha = 1;
+    if (ty === 'glitch') glitchFx(f, .9 * (1 - Math.abs(u - .5) * 2));
   }
   out.setTransform(1, 0, 0, 1, 0, 0); out.globalAlpha = 1;
   if (typeof GLITCH !== 'undefined') for (const [g0, g1, pw] of GLITCH) if (t >= g0 && t < g1) glitchFx(f, pw * (1 - .6 * (t - g0) / (g1 - g0)));
-  drawDust(out, t, cam);
+  if (SPC[i].s !== 'shot') drawDust(out, t, cam);
   gctx.filter = 'blur(12px) brightness(1.15)'; gctx.clearRect(0, 0, glowC.width, glowC.height); gctx.drawImage(canvas, 0, 0, glowC.width, glowC.height); gctx.filter = 'none';
-  out.globalCompositeOperation = 'screen'; out.globalAlpha = .26; out.drawImage(glowC, 0, 0, FORMAT.w, FORMAT.h); out.globalAlpha = 1;
-  out.globalCompositeOperation = 'soft-light'; out.fillStyle = 'rgba(25,75,48,.22)'; out.fillRect(0, 0, FORMAT.w, FORMAT.h); out.globalCompositeOperation = 'source-over';
-  const vg = out.createRadialGradient(FORMAT.w / 2, FORMAT.h * .47, Math.min(FORMAT.w, FORMAT.h) * .32, FORMAT.w / 2, FORMAT.h / 2, Math.hypot(FORMAT.w, FORMAT.h) * .56); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.72)'); out.fillStyle = vg; out.fillRect(0, 0, FORMAT.w, FORMAT.h);
-  drawTimeline(out, t);
-  footigmaOverlay(out,t);
+  out.globalCompositeOperation = 'screen'; out.globalAlpha = SPC[i].s === 'shot' ? .14 : .26; out.drawImage(glowC, 0, 0, FORMAT.w, FORMAT.h); out.globalAlpha = 1;
+  if (typeof LOOK !== 'undefined' && LOOK) finishGrade(out);   // v1.2: profil tonu + vinyet
+  else { out.globalCompositeOperation = 'soft-light'; out.fillStyle = 'rgba(25,75,48,.22)'; out.fillRect(0, 0, FORMAT.w, FORMAT.h); out.globalCompositeOperation = 'source-over';
+    const vg = out.createRadialGradient(FORMAT.w / 2, FORMAT.h * .47, Math.min(FORMAT.w, FORMAT.h) * .32, FORMAT.w / 2, FORMAT.h / 2, Math.hypot(FORMAT.w, FORMAT.h) * .56); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.72)'); out.fillStyle = vg; out.fillRect(0, 0, FORMAT.w, FORMAT.h); }
+  if (typeof TIMELINE !== 'undefined' && TIMELINE.show !== false) drawTimeline(out, t);
+  if (typeof CAPS !== 'undefined') { drawEndcard(out, t); drawBrandBug(out, t); drawCaptions(out, t); } else footigmaOverlay(out, t);
   out.globalCompositeOperation = 'overlay'; out.globalAlpha = typeof GRAIN !== 'undefined' ? GRAIN : .11; const g = TEX.grain[f % TEX.grain.length]; out.save(); out.translate((f * 131) % 512, (f * 71) % 512); out.fillStyle = out.createPattern(g, 'repeat'); out.fillRect(-512, -512, FORMAT.w + 1024, FORMAT.h + 1024); out.restore(); out.globalAlpha = 1; out.globalCompositeOperation = 'source-over';
 }
 window.READY = (async () => {
   GEO = window.GEOJS; OBJ = Object.fromEntries(OBJECTS.map(o => [o.id, o]));
   makeTextures(); await loadImages();
-  for (const f of [`600 80px ${MONO}`, `500 80px ${MONO}`, `80px ${TYPE}`, `500 80px ${SERIF}`, `700 80px ${COND}`]) await document.fonts.load(f);
+  if (typeof BRAND !== 'undefined' && BRAND.logo) await new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = BRAND.logo; IMG.__logo = i; });
+  for (const f of [`600 80px ${MONO}`, `500 80px ${MONO}`, `80px ${TYPE}`, `500 80px ${SERIF}`, `700 80px ${COND}`, `600 80px Cinzel`]) await document.fonts.load(f);
   prepImages(); return true;
 })();
 window.renderFrame = renderFrame; window.TOTAL = Math.round(FORMAT.dur * FORMAT.fps);

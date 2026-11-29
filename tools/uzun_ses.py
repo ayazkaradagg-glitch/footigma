@@ -8,7 +8,7 @@ import json, os, re, subprocess, sys, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tts import key
 
-d = os.path.abspath(sys.argv[1]); b = os.path.join(d, 'build'); p = os.path.join(b, 'parca'); os.makedirs(p, exist_ok=True)
+d = os.path.abspath(sys.argv[1]); os.environ['FOOTIGMA_VIDEO_DIR'] = d; b = os.path.join(d, 'build'); p = os.path.join(b, 'parca'); os.makedirs(p, exist_ok=True)
 text = open(os.path.join(d, 'tts.txt')).read().strip()
 plain = len(re.sub(r'\[[a-z ]+\]', '', text))
 sub = json.load(urllib.request.urlopen(urllib.request.Request('https://api.elevenlabs.io/v1/user/subscription', headers={'xi-api-key': key()})))

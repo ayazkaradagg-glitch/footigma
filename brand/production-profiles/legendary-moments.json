@@ -1,0 +1,56 @@
+{
+  "series": "legendary-moments",
+  "voice": "commentator",
+  "music": "epic",
+  "transition": 0.35,
+  "beat_seconds": 3,
+  "caption_words": 3,
+  "accent": "#E2C58B",
+  "ai_allowed": true,
+  "camera_drift": 0.08,
+  "look": {
+    "grade": {
+      "brightness": 1.1,
+      "contrast": 1.15,
+      "saturate": 1.05,
+      "sepia": 0,
+      "tint": "rgba(255,205,130,.12)"
+    },
+    "color": true,
+    "vignette": 0.38,
+    "bg": [
+      "#070707",
+      "#2A2110"
+    ],
+    "transition": {
+      "type": "zoom",
+      "dur": 0.35
+    },
+    "kenburns": 0.1,
+    "pan": 0.04,
+    "layouts": {
+      "full": 4,
+      "parallax": 2,
+      "blur": 1,
+      "type": 2,
+      "split": 0,
+      "board": 0
+    },
+    "board": false,
+    "captions": {
+      "style": "box",
+      "anim": "pop",
+      "highlight": "#E2C58B",
+      "words": 3,
+      "size": 0.066
+    },
+    "overlays": {
+      "grain": 0.06,
+      "leaks": 0.15,
+      "particles": "sparks",
+      "flash": true
+    },
+    "endcard": 2.6,
+    "type_style": "slam"
+  }
+}

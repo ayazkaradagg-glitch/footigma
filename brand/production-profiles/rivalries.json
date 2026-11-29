@@ -1,0 +1,56 @@
+{
+  "series": "rivalries",
+  "voice": "commentator",
+  "music": "epic",
+  "transition": 0.3,
+  "beat_seconds": 3,
+  "caption_words": 3,
+  "accent": "#E2C58B",
+  "ai_allowed": true,
+  "camera_drift": 0.08,
+  "look": {
+    "grade": {
+      "brightness": 1.08,
+      "contrast": 1.12,
+      "saturate": 1.15,
+      "sepia": 0,
+      "tint": "rgba(0,0,0,0)"
+    },
+    "color": true,
+    "vignette": 0.36,
+    "bg": [
+      "#080808",
+      "#1E1E1E"
+    ],
+    "transition": {
+      "type": "push",
+      "dur": 0.3
+    },
+    "kenburns": 0.08,
+    "pan": 0.05,
+    "layouts": {
+      "split": 4,
+      "type": 2,
+      "full": 2,
+      "blur": 1,
+      "parallax": 1,
+      "board": 0
+    },
+    "board": false,
+    "captions": {
+      "style": "box",
+      "anim": "pop",
+      "highlight": "#E2C58B",
+      "words": 3,
+      "size": 0.066
+    },
+    "overlays": {
+      "grain": 0.06,
+      "leaks": 0.08,
+      "particles": "sparks",
+      "flash": true
+    },
+    "endcard": 2.4,
+    "type_style": "stamp"
+  }
+}
