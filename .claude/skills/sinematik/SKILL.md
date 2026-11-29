@@ -11,14 +11,23 @@ Motor: `sinematik/motor/` (`core.js` kamera + dünya + efektler, `render.js` Pla
 ## v1.2 çekim katmanı (29 Kasım 2026) — ÖNCELİKLİ
 FOOTIGMA Automation Kit v1.2 ile video artık "pano üstünde fotoğraf" sunumu değil: her sahne profile ve hikâyeye göre seçilen **tam ekran bir çekimdir**. Aşağıdaki "dosya" stili kuralları yalnızca pano (gizem/araştırma) sahneleri için geçerlidir; çakışırsa bu bölüm kazanır. Önce `.claude/skills/director/SKILL.md` ile seriyi seç (`production.json`).
 
-### v1.3 değişiklikleri (öncelikli)
+### v1.4 değişiklikleri (öncelikli, Benfica değerlendirmesi)
+- `spotlight` kompozisyonu: tam ekran görsel, odak noktasına ışık, çevre karanlık, tepeden huzme + toz, alt köşe çerçeveleri. `key=True` sahnelerde profil `look.key_layout='spotlight'` ise otomatik (mysteries, dark-side); diğerlerinde `hero` (güçlü yakınlaşma). Anahtar anlara sinema bantları + altın çizgi süpürmesi + kısa ışık.
+- `SH(..., key=True)` anahtar an, `reuse=True` bilinçli fotoğraf tekrarı. Aynı fotoğraf ikinci kez gelirse derleyici aynı kişinin aynı döneme uyan başka fotoğrafını koyar (IMGINFO'dan), yoksa `KONTROL`.
+- Sembol kütüphanesi `ICON` (shots.js): `cup, cup_broken, ball, x, check, star, hourglass, calendar, flame, crown, eye, lock, whistle, boot, clock, medal`.
+- Grafikler: `G('table', rows=[[yıl, ad, sonuç, 'W'|'L'|'D'|sembol]], title, hl, max=5)` mobil tablo (büyük yazı, ayrı sütunlar, ≤5 satır görünür + kaydırma, satır söylendiği an gelir, o anki satır vurgulu); `G('streak', n, icon='cup_broken', miss=[i,..])`; `G('final', year, comp, opp, venue, score, won)`; `G('icons', items=[[sembol, etiket, alt], ..], title)`; `G('trophy', lost=True)`.
+- Altyazı: büyük başlık aynı sözleri yazıyorsa o parça gizlenir; boş yuva yoksa en az çakışan yuva.
+- Kapanış 3-4 sn: slogan + kısa soru seslendirilir, "COMMENT BELOW" yalnızca kartta (`look.closing.cta`).
+- Rivayet (`RUMOURS` + lanet/kehanet kelimeleri) hedge'siz cümle ya da başlıkta `KONTROL rivayet` → kalite kontrolü BAŞARISIZ. `IMGINFO` yılı ile anlatılan yıl > 2 yıl farklıysa `dönem uyumsuz` → BAŞARISIZ.
+
+### v1.3 değişiklikleri
 - Yeni `pan` kompozisyonu (yatay görseller); `full` artık 2.5D derinlikli (arka katman yumuşak ve ters yönde, özne net ve daha çok yaklaşır); `type` + `img` = görsel üstte net, yazı altta; görselsiz `type` hareketli grafik zemin kullanır. `blur` yalnızca küçük görseller için.
 - `SH(..., imgs=['b','c'])`: aynı sahnede ek görseller (uzun cümle, montaj). `climax=True`: zirve sahnesi. `lock=True`: yönetmen kompozisyonu değiştirmez. `about='...'`: sahnenin konusu (görsel ilişki kontrolüne eklenir).
 - `IMGINFO = {anahtar: 'kim, ne, nerede, ne zaman'}` storyboard'da zorunlu (görsel-cümle kontrolü).
 - `N(...)`: fark < 20 ise saymaz, doğrudan doğru değerle gelir (`roll=True` ile zorlanır).
 - Yeni grafikler: `G('table', rows, hl, frm, title)`, `G('streak', n, label, sub)`.
 - Altyazı aynı tasarımda; ekrandaki başlık/grafik/isim bandıyla çakışırsa otomatik olarak boş yuvaya (%73,5 → %77 → %69 → %64,5) kayar.
-- Kapanış kartı slogan söylendiği an açılır (logo + slogan + soru + çağrı, ~4-5 sn); slogan/soru yazılarını storyboard'a koyma.
+- Kapanış kartı slogan söylendiği an açılır (logo + slogan + soru + çağrı, v1.4: ~3-4 sn); slogan/soru yazılarını storyboard'a koyma.
 - Derleyici çıktısındaki `KONTROL` satırları (sayı tutarsızlığı, görsel ilişkisi, uzun tutuş, yazı sahnesi sayısı) render'dan önce düzeltilir.
 
 ### Kompozisyonlar: `SH(layout, 'ilk kelimeler', items=[...], img=..., ...)`
@@ -30,6 +39,7 @@ FOOTIGMA Automation Kit v1.2 ile video artık "pano üstünde fotoğraf" sunumu 
 | `parallax` | Bulanık arka plan ve öndeki görsel ters yönlerde, farklı hızlarda kayar; ışık katmanı | duygusal / nostaljik anlar (`img2` verilirse arka plan o olur) |
 | `split` | Üst yarı `img`, alt yarı `img2`; takım renkleri (`colors`), etiketler (`labels`), VS rozeti | iki oyuncu, iki takım, önce/sonra |
 | `type` | Büyük dinamik tipografi, sayaç ya da grafik; `img` verilirse görsel üstte net, yazı altta; verilmezse hareketli grafik zemin | skor, istatistik, soru (görselsiz en fazla 2 sahne) |
+| `spotlight` | Tam ekran görsel, odak noktasına ışık, çevre karanlık, tepeden huzme (v1.4) | anahtar an (`key=True`), gizem / karanlık taraf |
 | `auto` | Yönetmen seçer (profil ağırlıkları + görsel oranı/çözünürlüğü + art arda aynı olmama) | emin değilsen |
 
 Parametreler: `img`, `img2`, `move` (`in/out/left/right/up/down/still`), `kb` (zoom miktarı), `focus=[x,y]` (0-1, otomatik odağı ezer), `focus2`, `color=False` (siyah-beyaz), `grade={'brightness':..}`, `bg=['#koyu','#açık']`, `colors=['#takım1','#takım2']`, `labels=['ÜST','ALT']`, `tr` (`cut/fade/push/zoom/flash/dip/glitch` ya da `{'type':..,'dur':..}`), `peak=True` (gol/kupa: flaş+parçacık+kalabalık), `fx` (`dust/confetti/sparks/none`), `reveal` (`wipe/iris/blinds`), `year`, `lead`, `glitch`, `boom`.

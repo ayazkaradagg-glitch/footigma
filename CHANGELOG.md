@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## v1.4 — 29 Kasım 2026: Benfica / Guttmann laneti değerlendirmesi
+Kaynak: kullanıcının Benfica videosu değerlendirmesi. Yönetmen, motor, profiller ve kalite kontrolüne kalıcı.
+
+### Tespit (videodan)
+- Guttmann'ın aynı fotoğrafları birkaç sahnede tekrar ediyor; büyük başlık ve altyazı aynı cümleyi yazıyor; final tablosu mobilde küçük ve sütunlar birleşiyor ("1963AC MILAN"); seri/kupa görselleri basit kutular; kanca cümlesi lanetin gerçek olduğunu kesin dille söylüyor; kapanış 5,5 sn.
+
+### Değişenler
+- `derle.py`: tekrar eden fotoğrafı aynı kişinin aynı döneme uyan kullanılmamış başka fotoğrafıyla değiştirme (IMGINFO adları + yıl; kulüp gibi genel adlar kişi sayılmaz), yoksa `KONTROL`; `SH(key=, reuse=)`; anahtar an kompozisyonu (profil `key_layout`); rivayet kontrolü (her cümle + `K` başlıkları, kanca cümlesi ayrıca işaretlenir; `RUMOURS` + lanet/kehanet kelimeleri, hedge ifadeleri); dönem kontrolü (IMGINFO yılı ↔ anlatılan yıl); tablo/sembol satırlarının söylendiği ana zamanlanması (sığmıyorsa `KONTROL`); başlıkla aynı sözleri yazan altyazı parçalarının gizlenmesi; kapanış 3-4 sn, çağrı (`COMMENT BELOW`) yalnızca ekranda; events.json `key`, `spot`.
+- `shots.js`: `spotlight` kompozisyonu; anahtar an efekti (bantlar, altın süpürme, ışık); sembol kütüphanesi `ICON` (16 sembol, kırılan kupa animasyonu); mobil `G('table')` (büyük yazı, ayrı sütunlar, ≤5 görünür satır + kaydırma, sıralı giriş, o anki satır vurgusu, sonuç sembolü); `G('streak', icon=, miss=)`; yeni `G('final')` ve `G('icons')`; `G('trophy', lost=True)` + kazanılan kupada konfeti; altyazı gizleme ve en az çakışan yuva; daha hızlı kapanış kartı; uzun başlık alt satırı sığdırma.
+- `cdl.py`, `ydl.py`: klasörde zaten olan fotoğrafın aynısı/çok benzeri (dHash ≤ 6) kaydedilmez.
+- Profiller: `closing` 3,0-4,2 sn + `cta`; `key_layout` (mysteries, dark-side: `spotlight`; diğerleri: `hero`); `symbols` (seriye uygun semboller). Football Mysteries kimliği diğer serilere zorlanmaz.
+- `visual_qc.py`: rivayet ve dönem uyumsuzluğu → BAŞARISIZ; aynı görsel 2 kez → uyarı, 3+ → BAŞARISIZ; kapanış hedefi 2,8-4,4 sn (5,5+ BAŞARISIZ); anahtar an yoksa uyarı.
+- Skill'ler: director "3c. v1.4 kuralları", sinematik "v1.4 değişiklikleri", viral (rivayet, fotoğraf çeşitliliği, kapanış).
+
+### Doğrulananlar (sentetik görsellerle Benfica storyboard'u, video render edilmedi)
+- Derleyici: kanca cümlesindeki 2 rivayet cümlesi ve 2 kesin dilli başlık yakalandı; 2 tekrar fotoğraf aynı kişinin başka fotoğrafıyla değiştirildi (kulüp adı üzerinden alakasız eşleşme yok), değiştirilemeyen tekrar `KONTROL` verdi; 11 tekrar altyazı parçası gizlendi; kapanış 4,1 sn; 2 anahtar an `spotlight` oldu.
+- Chromium kontrol kareleri: mobil tablo (8 satır, kaydırma, sonuç sembolleri), final kartı (kırılan kupa + LOST damgası), kupa sembollü seri, spotlight, anahtar an bantları, yeni kapanış kartı hatasız çiziliyor. İstanbul ve Leicester storyboard'ları yeni derleyicide hatasız derleniyor.
+
+### Test edilmedi
+- Gerçek fotoğraflarla tam video render'ı (istenmedi); spotlight'ın gerçek fotoğraflarda parlaklık ölçümünü (karanlık kare eşiği) nasıl etkilediği görülmedi. `cdl.py`/`ydl.py` kopya ayıklaması ağ üzerinden denenmedi (yalnızca dHash fonksiyonu yerel görsellerle).
+
 ## v1.3 — 29 Kasım 2026: Leicester City 5000-to-1 değerlendirmesi
 Kaynak: kullanıcının Leicester videosu değerlendirmesi. Değişiklikler yalnızca o videoya değil; yönetmen, motor, profiller ve kalite kontrolüne kalıcı.
 

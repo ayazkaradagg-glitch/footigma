@@ -44,8 +44,9 @@ Konuyu araştırdıktan sonra `.claude/skills/director/SKILL.md`'yi uygula: `pyt
   - Ekrandaki ilk `title` overlay'i bu kanca cümlesidir; kapak başlığı aynı vaadi verir.
 - **İzlet / yorumlat / paylaştır:**
   - ~20-25. saniyede izleyiciyi içine çeken tek cümle: "Would you have taken that penalty?"
-  - Son anlatım cümlesi alıntılanabilir kısa bir replik; ardından kapanış: "Every legend hides a story." ve iki seçenekli soru + "Comment below." Slogan, soru ve logo motorun kapanış kartında birlikte gösterilir (toplam 4-5 sn); storyboard'a ayrıca yazılmaz. Slogandan sonra en fazla ~8 kelime.
-  - Kapanış sorusu tek kelimeyle cevaplanabilir iki seçenekli: "Luck or genius? Comment below."
+  - Son anlatım cümlesi alıntılanabilir kısa bir replik; ardından kapanış: "Every legend hides a story." ve iki seçenekli kısa soru. "COMMENT BELOW" seslendirilmez, kartta yazı olarak çıkar. Slogan, soru ve logo motorun kapanış kartında birlikte gösterilir (toplam 3-4 sn); storyboard'a ayrıca yazılmaz. Slogandan sonra en fazla ~5 kelime.
+  - Kapanış sorusu tek kelimeyle cevaplanabilir iki seçenekli: "Luck or genius?"
+- **Rivayet = rivayet (v1.4, kanca dahil):** lanet, kehanet, doğrulanmamış söz/olay asla kesin gerçek gibi yazılmaz; ilk cümlede bile `Legend says` / `reportedly` / `so the story goes` ya da soru biçimi ("Did one man really curse Benfica?"). Derleyici yakalar, kalite kontrolü BAŞARISIZ verir.
 - ElevenLabs etiketlerini sen ekle (Eleven v4): `[dramatic]`, `[serious]`, `[excited]`, `[curious]`, `[pause]`. Her 1-3 cümlede bir, abartmadan; ilk kelime `[dramatic]` ya da `[excited]`, asla `[whispers]`.
 - Skorları "three-nil" değil "3-0" yaz; yıllar rakamla.
 
@@ -65,6 +66,7 @@ Adı geçen her kişi, kulüp, stadyum ve olay için gerçek görsel. Sıra:
   - **Filigranlı (Getty, AP, Reuters, PA, Alamy, Shutterstock), ajans künyeli ya da TV yayınından alınmış karelerden kaçın.** Yapay zekâ üretimi görsel kullanma.
   - Görsel bulunamayan anlar için boş ekran yerine kodla çizilen bileşenleri kullan: `G('score'|'clock'|'versus'|'stats'|'career'|'trophy'|'player'|'tactic'|'transfer', ...)`, `K` (büyük tipografi), `N` (sayaç), harita (`map`).
   - **Görsel = cümle:** storyboard'daki her sahne için o sahnede söylenen kişi/olay/maçın görselini ara (ör. "Chelsea Tottenham 2 May 2016 Hazard equaliser"); uzun cümle ya da zirve için 2-4 görsel. Görsel yoksa o maçın oyuncusu/stadı ya da grafik; başka bir maçın/kulübün görseli kullanılmaz. Seçtiğin her görseli `IMGINFO`'ya yaz.
+  - **Aynı kişinin farklı fotoğrafları (v1.4):** bir kişi birden çok sahnede görünecekse her sahne için farklı arşiv fotoğrafı ara (yıl/maç/yer/"portrait"/"bench"/"training" ile çeşitlendir). `cdl.py`/`ydl.py` aynı ya da çok benzer fotoğrafı ikinci kez kaydetmez ("KOPYA"). `IMGINFO`'ya kişi + olay + tarih + yer yaz; dönem uyumu derleyicide kontrol edilir.
   - Her sahne için ayrı, bağlama uygun sorgu yaz (kişi + kulüp + yıl + olay, ör. `"Jerzy Dudek Liverpool 2005"`); dönem uyumu önemli (2005 hikâyesinde 2005 formaları).
 - Seçilenleri `videolar/<klasör>/img/<anahtar>.jpg` olarak kopyala. `README.md`'ye **her görsel için** kaynak sayfa URL'si ve (varsa) lisans/yazar yaz; Yandex'ten gelenleri "Yandex – <orijinal URL>" diye işaretle.
 - **Görsel kontrolü (zorunlu):** `python3 tools/img_check.py videolar/<klasör>` → çözünürlük, netlik, en-boy oranı, aynı/benzer fotoğraf, gereksiz tekrar. Kısa kenarı 500 px altı görsel kullanılmaz; 900 px altı tam ekran (`full`) yapılmaz (yönetmen otomatik `blur`/`parallax` seçer). Hiçbir görsel esnetilmez; kırpma odak noktasına göre yapılır.
@@ -89,7 +91,9 @@ SC('board', 'Sahnenin ilk kelimeleri', [            # mekân: 'board' (zümrüt 
 SC('map', 'kelime', [RT('kelime', ['istanbul', 'ankara'], 1.2), GD('kelime', 'ankara', 'ANKARA', square=True)],
    cam=[(-.4, 'istanbul', .2), ('kelime', 'ankara', .3)])    # şehirler: derle.py içindeki PL sözlüğü (yoksa [lon, lat])
 ```
-**v1.3 (bağlayıcı):** director SKILL "3b. v1.3 kuralları": blur varsayılan değil (yatay → pan), görselsiz yazı sahnesi en fazla 2, aynı fotoğraf en fazla `max_hold` sn (`imgs=[...]`), art arda aynı kompozisyon yok, her görsel için `IMGINFO`, ekrandaki her sayı seslendirmede söylenir, 1 climax sahnesi (kupa/zirve, montaj `imgs`), kapanış 4-5 sn (slogan + soru tek kartta, storyboard'a yazılmaz). Derleyicinin `KONTROL` satırları render'dan önce sıfırlanır.
+**v1.4 (bağlayıcı):** director SKILL "3c. v1.4 kuralları": rivayet kanca dahil hedge'li; aynı fotoğraf tekrar yok (`reuse=True` bilinçli); `IMGINFO` kişi+olay+tarih+yer, dönem kontrolü; başlık = altyazı tekrarı yok; mobil tablo (`G('table')` 4. sütun sonuç sembolü); semboller (`icon=`, `G('icons')`); `G('final')`, `G('trophy', lost=True)`; 2-3 anahtar an `key=True`; kapanış 3-4 sn.
+
+**v1.3 (bağlayıcı):** director SKILL "3b. v1.3 kuralları": blur varsayılan değil (yatay → pan), görselsiz yazı sahnesi en fazla 2, aynı fotoğraf en fazla `max_hold` sn (`imgs=[...]`), art arda aynı kompozisyon yok, her görsel için `IMGINFO`, ekrandaki her sayı seslendirmede söylenir, 1 climax sahnesi (kupa/zirve, montaj `imgs`), kapanış 3-4 sn (v1.4; slogan + soru tek kartta, storyboard'a yazılmaz). Derleyicinin `KONTROL` satırları render'dan önce sıfırlanır.
 
 **v1.2:** storyboard `.claude/skills/sinematik/SKILL.md` → "v1.2 çekim katmanı" API'siyle yazılır (`SH`, `K`, `N`, `LT`, `G`). Yukarıdaki pano örneği yalnızca gizem/araştırma sahneleri içindir; profil izin vermiyorsa derleyici `SC('board'|'dark')` sahnelerini otomatik tam ekran çekime çevirir. Kurallar: **ilk sahne `SH('full', ...)` net yüz + büyük kanca başlığı `K(...)` (ilk karede, `lead=0`)**, karanlıktan/logodan açılış yok; her cümlenin tek kahramanı; art arda aynı kompozisyon yok; skor/gol/kupa anları `G('score'...)`/`G('trophy'...)` + `peak=True`; ortadaki "would you?" sorusu `type` sahnede büyük yazı; kapanış repliği `type` sahnede (slogan kartı motor tarafından otomatik eklenir, storyboard'a yazma).
 Kontrol: `bash sinematik/motor/uret.sh videolar/<klasör> stills` → `videolar/<klasör>/stills/_sayfa.jpg`'yi Read ile incele (yazı taşması, boş pano, yüzü örten yazı); storyboard'u düzelt, yeniden `stills`.

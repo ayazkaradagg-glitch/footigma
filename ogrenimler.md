@@ -43,5 +43,13 @@ FOOTIGMA'nın henüz kendi verisi yok. Aşağıdaki kurallar, kitin geldiği Tü
 24. **Ekrandaki sayılar seslendirmeyle birebir**; sayaç ara değerleri ("5 OF 9") yanlış bilgi gibi görünüyor.
 25. **Zirve (şampiyonluk/kupa) sıradan sahneden farklı olmalı** → climax sahnesi. Kapanış (slogan + soru + logo) 4-5 sn, slogan tek kez.
 
+## Benfica denemesi (29 Kasım 2026, v1.3, yayınlanmadı) — kullanıcı değerlendirmesi
+26. **Rivayet, kanca cümlesinde bile rivayet olarak verilir** ("Legend says one man cursed..."); kesin dil güveni zedeler.
+27. **Aynı kişinin aynı fotoğrafını tekrar tekrar göstermek tekrar hissi veriyor**; aynı kişi için farklı yıl/yer/maç fotoğrafları ara.
+28. **Büyük başlık ve altyazı aynı cümleyi yazınca ekran kalabalıklaşıyor**; başlık özü/sayıyı, altyazı cümleyi verir.
+29. **İstatistik tablosu telefonda okunmalı:** büyük yazı, ayrı sütunlar, en çok 5 satır, satırlar söylendikçe gelir.
+30. **Basit kutular yerine hikâyenin sembolü** (kırılan kupa, kum saati); final, kupa ve yenilgi anları kendi animasyonunu ister.
+31. **Kapanış 3-4 sn yeter;** "Comment below" sadece ekranda.
+
 ## Kanıt günlüğü
 Tarih | Platform | Örneklem | Metrik | Gözlem | Yeni kural / test

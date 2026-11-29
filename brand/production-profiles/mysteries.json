@@ -61,9 +61,18 @@
     },
     "text_max": 2,
     "closing": {
-      "min": 4.0,
-      "max": 5.2,
-      "logo_only": 2.2
-    }
+      "min": 3.0,
+      "max": 4.2,
+      "logo_only": 2.0,
+      "cta": "Comment below"
+    },
+    "key_layout": "spotlight",
+    "symbols": [
+      "eye",
+      "hourglass",
+      "lock",
+      "cup_broken",
+      "calendar"
+    ]
   }
 }

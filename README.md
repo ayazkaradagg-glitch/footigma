@@ -1,6 +1,9 @@
-# FOOTIGMA Automation Kit v1.3 (Claude Code)
+# FOOTIGMA Automation Kit v1.4 (Claude Code)
 
 İngilizce global futbol belgesel kısaları: günde 1 video, 45-65 sn, 1080x1920, bağlı platformlar (şu an Instagram, TikTok, YouTube) 21:00 Europe/Istanbul'da tek paylaşım. Tam otomatik; görsel kalite kontrolünden geçmeyen video planlanmaz. Değişiklik özeti: `CHANGELOG.md`.
+
+## v1.4 (Benfica denemesinden sonra)
+Rivayet kanca cümlesi dahil kesin bilgi gibi sunulmaz (kalite kontrolü başarısız); aynı fotoğraf tekrar edilmez, aynı kişinin farklı arşiv fotoğrafları kullanılır (indiriciler kopyayı atlar); görsel-dönem kontrolü; başlık ile altyazı aynı cümleyi yazmaz; mobilde okunur, sıralı animasyonlu tablolar; hikâyeye uygun semboller (kırılan kupa, kum saati, çarpı...); final kartı, kaybedilen/kazanılan kupa animasyonları; anahtar anlar için özel kompozisyon (`spotlight`); kapanış 3-4 sn. Ayrıntı: `CHANGELOG.md`.
 
 ## v1.3 (Leicester denemesinden sonra)
 Bulanık arka plan varsayılan değil (yatay görsel → `pan` taraması); `full` sahnelerde 2.5D derinlik; görselli tipografi; aynı fotoğraf en fazla 3,6-5,2 sn (ek görsel/kadraj); art arda aynı kompozisyon yok; climax sahnesi (renk patlaması, sarsıntı, şok dalgası, ışık, sinema bantları, montaj); ekrandaki sayılar seslendirmeyle tutarlı (değilse kalite kontrolü başarısız); görsel-cümle ilişkisi kontrolü (`IMGINFO`); yeni grafikler (`table`, `streak`); altyazı çakışma önleme; kapanış 4-5 sn (slogan + soru + logo tek kartta). Ayrıntı: `CHANGELOG.md`.

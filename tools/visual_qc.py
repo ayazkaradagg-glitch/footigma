@@ -68,18 +68,22 @@ if E.get('look') and lays:
     if (E.get('text_only') or 0) > 2: WARN.append(f'yalnızca yazıdan oluşan sahne sayısı {E["text_only"]} (en fazla 2; tipografiyi görselle birleştir)')
     if (E.get('peaks') or []) and not (E.get('climax') or []) and E.get('series') != 'tragedies': WARN.append('zirve anı var ama climax sahnesi yok')
     for c in E.get('checks') or []:
-        (FAIL if ('seslendirmede hiç geçmiyor' in c or 'art arda aynı kompozisyon' in c) else WARN).append('yönetmen: ' + c)
+        hard = ('seslendirmede hiç geçmiyor' in c or 'art arda aynı kompozisyon' in c or c.startswith('rivayet') or 'dönem uyumsuz' in c)   # v1.4: rivayeti kesin bilgi gibi sunmak ve yanlış döneme ait görsel = BAŞARISIZ
+        (FAIL if hard else WARN).append('yönetmen: ' + c)
+    if E.get('series') and not (E.get('key') or []): WARN.append('anahtar an (key=True) yok: hikâyenin en önemli 2-3 anı özel kompozisyon almalı')
+    INFO.append(f"anahtar anlar: {', '.join(f'{x:.1f}s' for x in E.get('key') or []) or 'yok'}; spotlight sahnesi: {E.get('spot', 0)}")
     ec = E.get('endcard') or {}
     if ec.get('t0') is not None:
         cl = dur - ec['t0']; INFO.append(f'kapanış (slogan + soru + logo): {cl:.1f} sn')
-        if not 3.6 <= cl <= 5.6: WARN.append(f'kapanış süresi {cl:.1f} sn (hedef 4-5 sn)')
+        if not 2.8 <= cl <= 4.4: WARN.append(f'kapanış süresi {cl:.1f} sn (hedef 3-4 sn; slogandan sonra en çok ~6 kelimelik soru)')
+        if cl > 5.5: FAIL.append(f'kapanış çok uzun: {cl:.1f} sn (hedef 3-4 sn)')
 nb = sum(1 for x in lays if x == 'board')
 if lays and nb / len(lays) > .45: WARN.append(f'pano sahnelerinin oranı yüksek: {nb}/{len(lays)}')
 if E.get('look') and E.get('series') not in ('mysteries', 'dark-side') and nb: WARN.append(f'{E.get("series")} profilinde pano kullanılmış ({nb} sahne)')
 INFO.append(f'kompozisyon dağılımı: ' + ', '.join(f'{k}={lays.count(k)}' for k in sorted(set(lays))))
 used = [x for pair in (E.get('imgs') or []) for x in pair if x]
-rep = {k: used.count(k) for k in set(used) if used.count(k) > 2}
-if rep: WARN.append('aynı görsel 2\'den fazla sahnede: ' + ', '.join(f'{k}×{n}' for k, n in rep.items()))
+rep = {k: used.count(k) for k in set(used) if used.count(k) > 1}   # v1.4: aynı fotoğraf ikinci kez gereksiz yere kullanılmaz (reuse=True bilinçli tekrar)
+if rep: (FAIL if any(n > 2 for n in rep.values()) else WARN).append('aynı görsel birden fazla sahnede: ' + ', '.join(f'{k}×{n}' for k, n in rep.items()))
 ir = os.path.join(B, 'img_report.json')
 if os.path.exists(ir):
     R = json.load(open(ir))
