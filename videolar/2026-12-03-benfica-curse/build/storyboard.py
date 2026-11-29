@@ -5,7 +5,7 @@ BEN, MIL, SEV, GOLD = '#E31B23', '#111111', '#F2F2F2', '#C9A66B'
 HIGHLIGHT = ['Guttmann', 'Benfica', 'Eusébio', 'Vienna', 'Milan', 'Sevilla']
 IMGINFO = {
     'guttmann': 'Béla Guttmann, Benfica coach, early 1960s, archive photo (the man who cursed the club)',
-    'luz': 'Estádio da Luz, Benfica stadium in Lisbon at night, red lights (the curse still lives today)',
+    'luz': 'Estádio da Luz, Benfica stadium in Lisbon, night match and fans (the curse still lives today)',
     'guttmann_arms': 'Béla Guttmann, Benfica coach, arms crossed, early 1960s',
     'guttmann_cups': 'Béla Guttmann holding the two European Cups won by Benfica, 1961 and 1962',
     'cup1962': 'Benfica player with the European Cup, Benfica 1961 1962 era',
@@ -25,7 +25,7 @@ SH('full', 'One man cursed', img='guttmann', move='in', lead=0, focus=[.27, .38]
     K('One man cursed', 'ONE MAN CURSED\nA *FOOTBALL CLUB*', 150, style='rise', y=.14),
 ])
 # 2) Bugün: Estádio da Luz, kırmızı ışıklar
-SH('parallax', 'And more than sixty', img='luz', move='up', about='Benfica curse today', items=[
+SH('parallax', 'And more than sixty', img='luz', move='up', grade={'brightness': 1.2}, about='Benfica curse today', items=[
     K('the curse still lives', 'THE CURSE\nSTILL *LIVES*', 160, style='fade'),
 ])
 # 3) İsim
@@ -49,7 +49,7 @@ SH('full', 'Guttmann walked out', img='guttmann_portrait', imgs=['guttmann_cups'
 ])
 # 7) 1963: bir sonraki yıl final ve yenilgi
 SH('pan', 'The very next year', img='final1963', imgs=['final1963b'], move='left', items=[
-    LT('reached the final', 'European Cup final', sub='WEMBLEY · v AC MILAN'),
+    LT('reached the final', 'European Cup final', sub='WEMBLEY · v AC MILAN', until='And lost'),
     K('And lost', 'LOST.', 170, style='stamp', slot='top'),
 ])
 # 8) Again, and again
@@ -67,8 +67,7 @@ SH('type', 'Eight European finals', items=[
 ])
 # 10) 1990 Viyana: Eusébio'nun mezar ziyareti (rivayet)
 SH('full', 'In 1990, before the final', img='eusebio', imgs=['guttmann_arms'], move='in', focus=[.5, .4], items=[
-    K('In 1990', 'VIENNA · *1990*', 130, style='rise', slot='top'),
-    LT('Eusébio reportedly', 'Eusébio', sub="REPORTEDLY PRAYED AT GUTTMANN'S GRAVE"),
+    K('In 1990', 'VIENNA · *1990*', 130, style='rise', slot='top', sub="EUSÉBIO · REPORTEDLY AT GUTTMANN'S GRAVE"),
 ])
 SH('parallax', 'Benfica lost to AC Milan', img='final1990', move='up', items=[
     LT('Benfica lost', 'AC Milan', sub='EUROPEAN CUP FINAL · VIENNA'),

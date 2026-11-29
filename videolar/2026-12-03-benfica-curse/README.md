@@ -24,7 +24,7 @@ Commons: 0 (cdl.py ilk istekte 429 → Yandex). Yandex: 14. Görünür filigranl
 | guttmann_cups | Yandex – https://objetos.estaticos-marca.com/assets/multimedia/imagenes/2019/03/18/15529396557662.jpg |
 | guttmann_portrait | Yandex – https://www.vijesti.me/data/images/2020/05/29/21/5209617_untitled_ff.jpg?ver=1590782744 |
 | cup1962 | Yandex – https://cdn.mos.cms.futurecdn.net/4jCUrfkFqwSaVTQ8r2PwhE.jpg |
-| luz | Yandex – https://i.pinimg.com/originals/1d/49/14/1d49144ed12fc3ac2bdaa41a39e5e77c.jpg |
+| luz | Yandex – https://i.pinimg.com/originals/48/e3/42/89440d157c1ce87cb7f937c652addaac.jpg |
 | final1963 | Yandex – https://cdn.mos.cms.futurecdn.net/xF2oaLE9gfi5LiW4ZiZ9iC-1200-80.jpg |
 | final1963b | Yandex – https://beyondthelastman.com/wp-content/uploads/2014/03/european-cup-final-1963-milan-v-benfica.jpg |
 | eusebio_wembley | Yandex – https://www.latetacklemagazine.com/wp-content/uploads/epub_importer/data/LTFM/ltfm_20140123_feed/ops/images/img_32-1.jpg |
