@@ -1,0 +1,62 @@
+# Video Otomasyon Kiti (Claude Code)
+
+Her gün kendi kendine dikey kısa video (1080x1920) ve isteğe bağlı yatay uzun video (1920x1080) üreten, sosyal medyaya planlayan ve sonuçlarını analiz edip öğrenen bir otomasyon. Videolar yapay zekâ video üreticisi olmadan, kodla çizilen "sinematik" motorla ve gerçek görsellerle yapılır. Seslendirme ElevenLabs ile yapılır.
+
+Bu kit bir Türk tarihi kanalından (günde 2 video, 4 platform) çıkarıldı. Kendi nişine uyarlaman için kişisel bilgiler, API anahtarları ve hesap kimlikleri `<...>` değişkenlerine çevrildi.
+
+## İçindekiler
+
+| Yol | Ne işe yarar |
+|---|---|
+| `PROMPT-SABLONU.md` | Günlük otomasyonun tam promptu. Değişkenleri doldurup zamanlanmış göreve yapıştır. |
+| `.claude/skills/viral/SKILL.md` | Uçtan uca video hattı: konu → metin → ses → görsel → render → push → planlama. |
+| `.claude/skills/sinematik/SKILL.md` | Sinematik motorun storyboard kuralları ve "dosya" görünümü. |
+| `.claude/skills/analiz/SKILL.md` | Metricool verisiyle izleyicinin nerede ve neden bıraktığını bulma. |
+| `.claude/skills/{graph,map-route,...}` | Ek animasyon yetenekleri (vendor klasöründen, MIT lisanslı). |
+| `ogrenimler.md` | 64 maddelik gerçek veri öğrenimi (kanca, saat, başlık, platform farkları). Tarih nişinden geldiği için genel kuralları al, nişe özel olanları sil. |
+| `sinematik/motor/` | Render motoru (dosya.js, derle.py, render.js, ses.py, kapak.py, uret.sh, fontlar, harita verisi). |
+| `sinematik/referans/dosya/` | "Dosya" görünümünün referans görselleri. |
+| `sinematik/ornekler/` | Örnek storyboard'lar (dikey, yatay, uzun). |
+| `ornek-video/2026-11-28-hatay/` | Bitmiş bir kısa videonun bütün kaynak dosyaları (video.mp4 hariç). `ornek-analiz.md` örnek analiz raporu. |
+| `tools/` | tts.py (ElevenLabs), viral.py (ses + hizalama), uzun_ses.py, ydl.py ve yandex.py (görsel arama), sheet.py (temas sayfası), analiz.py (kanca kontrolü). |
+| `engine/` | Yedek eski motor (sinematik bozulursa). |
+| `takvim.md`, `uzun-takvim.md` | Boş takvim şablonları. |
+| `.env.example` | Gereken anahtarların listesi (değerler boş). |
+
+## Kurulum
+
+1. **Depo:** Bu klasörü kendi GitHub deponda (herkese açık olmalı, çünkü Metricool videoyu raw GitHub adresinden çeker) ana dizine koy ve push et. Videolar 92 MB'ın altında tutuluyor.
+2. **Değişkenleri doldur.** Bütün dosyalarda ara-değiştir yap:
+
+   | Değişken | Ne yazılır |
+   |---|---|
+   | `<GITHUB_KULLANICI>` | GitHub kullanıcı adın |
+   | `<DEPO>` | Depo adı |
+   | `<CALISMA_KOKU>` | Deponun bulut oturumundaki yolu (ör. `/home/user/<DEPO>`) |
+   | `<METRICOOL_BLOG_ID>` | Metricool marka kimliği (Metricool MCP'de `getBrandSettings` ile bulunur) |
+   | `<KANAL_ADI>` | Kanal adın |
+   | `<KANAL_ETIKETI>` | Kanal etiketin (YouTube etiketlerinde) |
+
+   Saat dilimi `Europe/Istanbul` olarak geçiyor; farklıysa değiştir.
+3. **Anahtarlar:** Anahtarları ASLA depoya koyma. Claude Code bulut ortamında ortam değişkeni ya da gizli değer olarak ekle:
+   - `ELEVENLABS_API_KEY` (zorunlu)
+   - `ELEVENLABS_VOICE_ID` (isteğe bağlı; varsayılan ses Türkçe tarih anlatıcısı "Cavit Pancar". Nişine uygun bir ElevenLabs sesi seç.)
+   Yerelde çalışacaksan `.env.example` dosyasını `.env` olarak kopyala; `.env` `.gitignore`'da.
+4. **Bağlantılar:** Claude Code'a Metricool MCP bağlayıcısını ekle ve hesaplarını (Facebook, Instagram, TikTok, YouTube) Metricool markana bağla. GitHub uygulamasını depona kur.
+5. **Bağımlılıklar:** Yeni oturumda bir kez `bash setup.sh` ve `bash vendor/claude-animation-skills/kit/setup.sh` çalıştır (ffmpeg, Node 18+, Python 3.9+, faster-whisper, Pillow, Playwright Chromium). `sinematik/motor/uret.sh` içindeki `CHROME=` yolunu kendi Chromium yoluna göre düzelt.
+6. **Nişe uyarla:**
+   - `.claude/skills/viral/SKILL.md` ve `sinematik/SKILL.md` içindeki tarih nişine özel kısımları (konu türleri, kaynak önerileri, görsel aramaları, sesin tonu) kendi nişine göre değiştir.
+   - `ogrenimler.md`'de genel geçer olanları bırak (kancada isim + soru, "X mi, Y mi?", saat karşılaştırmaları, açıklamada 100 karakter sınırı, başlık kuralı). İlk 2 haftanın kendi verisiyle yenilerini ekleyecek.
+   - `takvim.md`'ye ilk 3-4 günün konularını yaz.
+7. **Zamanlanmış görev:** `PROMPT-SABLONU.md` içindeki promptu doldurup Claude Code'da her gün sabah çalışan bir zamanlanmış görev oluştur (ör. 04:12, ilk yayından en az 4 saat önce). Görevi hep aynı oturuma bağlarsan önceki günleri hatırlar.
+
+## Elle kullanım
+- `/viral <konu>`: tek bir video üretip planlar.
+- `/sinematik <konu>`: sadece sinematik video.
+- `/analiz <klasör>`: tek videonun analizi.
+
+## Bilmen gerekenler
+- Arka plan render'ları Bash `run_in_background` ile başlatılmalı; sonuna `&` koyulan komut oturum bitince ölür.
+- Storyboard'da ifadeler metindeki kelimelerle sırayla eşleşmeli; boş sahne kamerayı çökertir. Ayrıntılar `sinematik/SKILL.md` içinde.
+- Metricool'da TikTok için `tiktokData.title` zorunlu.
+- Metricool metrik kodları (IGRE, TKPO, FBRE, YTEV...) `PROMPT-SABLONU.md` içinde.

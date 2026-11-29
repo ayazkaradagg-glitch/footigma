@@ -1,0 +1,21 @@
+{
+  "name": "FOOTIGMA",
+  "slogan": "Every legend hides a story",
+  "language": "en",
+  "palette": [
+    "#0B0F0D",
+    "#142D23",
+    "#C9A66B",
+    "#F5F5F5"
+  ],
+  "short": [
+    1080,
+    1920,
+    30
+  ],
+  "long": [
+    1920,
+    1080,
+    30
+  ]
+}

@@ -1,0 +1,150 @@
+---
+name: viral
+description: FOOTIGMA için uçtan uca dikey İngilizce futbol belgesel kısası (45-65 sn) üretir ve Metricool'da bağlı platformlara (Instagram, TikTok, YouTube) tek paylaşım olarak planlar. Takvimdeki bugünün konusunu (veya verilen konuyu) araştırır, ElevenLabs ile İngilizce seslendirir, önce Wikimedia Commons sonra Yandex'ten gerçek görsel bulur, 1080x1920 videoyu render eder, depoya push eder ve planlar. "/viral", "/viral <konu>", "/viral 2026-12-01" veya "sıradaki videoyu hazırla" dendiğinde kullan.
+---
+
+# /viral — FOOTIGMA video hattı
+
+Kanal: **FOOTIGMA**, İngilizce global futbol belgeseli. Slogan: **Every legend hides a story.** Renkler: koyu zümrüt, antik altın, siyah.
+Depo: `ayazkaradagg-glitch/footigma` (herkese açık, `main` dalı). Çalışma kökü: `/home/user/footigma`.
+Argüman yoksa `takvim.md`'de tarihi **bugün** (Europe/Istanbul) olan `bekliyor` satırı üret; yoksa tarihi bugünden sonraki ilk `bekliyor` satırı. Hiç `bekliyor` satır kalmadıysa önceki konularla çakışmayan yeni bir konu seç ve takvime ekle (adım 11).
+
+**Kalıcı kararlar (kullanıcı, 29 Kasım 2026):**
+- **Günde 1 kısa video, 45-65 saniye.** Bağlı platformlar (şu an Instagram REEL, TikTok, YouTube Short; Facebook bağlanınca o da) tek paylaşımda, aynı saatte: **21:00 Europe/Istanbul** (18:00 UK). Saat bir başlangıç denemesidir; `/analiz` verisi ve `getBestTimeToPostByNetwork` değiştirebilir, değişikliği `ogrenimler.md`'ye yaz.
+- **Tam otomatik:** kullanıcıya hiçbir şey sorma, onay bekleme; her kararı kendin ver, sonunda kısa Türkçe rapor yaz. Metricool için bütün onaylar verili.
+- Videonun içeriği, seslendirme, başlık, açıklama, etiketler ve ilk yorum **İngilizce**. Rapor ve iç notlar Türkçe.
+- Videodaki ana oyuncu/teknik direktör/kulübün adı her paylaşımda hem başlıkta (`baslik.txt`) hem açıklamada (`aciklama.txt`) geçer.
+- Uydurma skor, tarih, söz, transfer ücreti ya da istatistik yok. Söylentiyi söylenti olarak ver ("reportedly", "the story goes", "it was claimed").
+- Bir gün video hazırlanamazsa: depoda daha önce yayınlanmış güçlü bir FOOTIGMA videosu varsa onu aynı saatte yeniden paylaş; yoksa slotu boş bırak ve raporda nedenini yaz. Asla başka kanalın videosunu paylaşma.
+
+## 0. Hazırlık (her yeni oturumda)
+1. `/home/user/footigma` yoksa: `add_repo` (owner `ayazkaradagg-glitch`, repo `footigma`, access `push`), sonra `git clone https://github.com/ayazkaradagg-glitch/footigma /home/user/footigma`.
+2. `cd /home/user/footigma && git pull origin main`.
+3. `python3 -c "import faster_whisper, scipy, soundfile"` başarısızsa `./setup.sh`.
+4. `ELEVENLABS_API_KEY` ve `ELEVENLABS_VOICE_ID` ortam değişkeninde ya da `/home/user/footigma/.env` dosyasında olmalı. Yoksa ses adımını yapma, raporda "ElevenLabs anahtarı/ses kimliği bulunamadı" yaz. Anahtarı asla depoya, ekrana ya da rapora yazma.
+5. Metricool: brand id `8426446`, saat dilimi `Europe/Istanbul`. `getScheduledPosts` ile bugünün 21:00 slotunda zaten paylaşım var mı bak; varsa yeniden üretme ve planlama.
+
+## 1. Klasör
+`videolar/<YYYY-MM-DD>-<kısa-slug>/` (ör. `videolar/2026-12-01-istanbul-2005/`). İçinde `build/`, `img/`, `lang.txt` = `en`. Takvimde Klasör sütununu doldur.
+
+## 2. Araştırma + metin (`tts.txt`)
+- **Önce `ogrenimler.md`'yi oku**; oradaki derslere uy. Bu bölümle çelişirse `ogrenimler.md` kazanır.
+- Konuyu WebSearch ile araştır; skor, tarih, isim, rakam ve sözleri **en az iki bağımsız kaynaktan** doğrula. Tercih: UEFA/FIFA/kulüp resmî sitesi, lig arşivleri, BBC Sport, The Guardian, The Athletic, ESPN, Reuters, AP, transfermarkt (yalnız transfer/istatistik için), Wikipedia (yalnız yön bulmak için, tek başına kaynak sayılmaz). Kaynak listesini `README.md`'ye yaz.
+- **Uzunluk: 120-160 kelime (etiketsiz), ≈45-65 sn.** Taşarsa kes: önce kronoloji, kariyer listesi, 3'ten fazla öğeli sayımlar gider.
+- Dil: doğal İngiliz spor belgeseli anlatımı, kısa cümleler, aktif fiiller. Argo ve küfür yok.
+- **KANCA KURALI (kesin):**
+  - Video ASLA tarih/yer ile açılmaz ("On 25 May 2005, in Istanbul..." YOK). Tarih ve yer en erken ikinci-üçüncü cümlede.
+  - **İlk iki kelimeden biri tanınmış bir isim** (oyuncu, kulüp, teknik direktör). İsim + lakap tek başına kanca değildir ("Ronaldo. The Phenomenon." YOK); ilk cümle bir olay ya da soru olmalı.
+  - İlk cümlede soru, sayı ya da ünlem; ilk 2 saniyede biter (en fazla ~8 kelime).
+  - Kalıplar: "X or Y?" karşılaştırması ("Messi or Maradona: who really won it alone?"), suçlama/gizem sorusu ("Was Ronaldo poisoned before the 1998 final?"), şok gerçek ("Liverpool were 3-0 down at half-time."), "what if" + somut şok sonuç.
+  - Kancadaki vaadin ilk cevabı/parçası **15. saniyeden önce** gelir; ikinci bir merak boşluğu ~20. saniyede açılır.
+  - Ekrandaki ilk `title` overlay'i bu kanca cümlesidir; kapak başlığı aynı vaadi verir.
+- **İzlet / yorumlat / paylaştır:**
+  - ~20-25. saniyede izleyiciyi içine çeken tek cümle: "Would you have taken that penalty?"
+  - Son anlatım cümlesi alıntılanabilir kısa bir replik; ardından kapanış: "Every legend hides a story." (ekranda da büyük yazı).
+  - Kapanış sorusu tek kelimeyle cevaplanabilir iki seçenekli: "Luck or genius? Comment below."
+- ElevenLabs etiketlerini sen ekle (Eleven v4): `[dramatic]`, `[serious]`, `[excited]`, `[curious]`, `[pause]`. Her 1-3 cümlede bir, abartmadan; ilk kelime `[dramatic]` ya da `[excited]`, asla `[whispers]`.
+- Skorları "three-nil" değil "3-0" yaz; yıllar rakamla.
+
+## 3. Seslendirme + zamanlama
+```
+python3 tools/viral.py voice videolar/<klasör>
+```
+`build/voice.mp3` (ELEVENLABS_VOICE_ID sesi, `eleven_v4`), `script.txt` (etiketsiz) ve `build/aligned.json` üretir. voice.mp3 varsa TTS atlanır; metni değiştirdiysen önce `build/voice.mp3`, `build/words.json`, `build/aligned.json` dosyalarını sil. Süre 65 sn'yi geçerse metni kısalt (en fazla %6 `atempo` hızlandırma kabul). Kalan karakter: `GET https://api.elevenlabs.io/v1/user/subscription`.
+
+## 4. Görseller (önce Commons, sonra Yandex)
+Adı geçen her kişi, kulüp, stadyum ve olay için gerçek görsel. Sıra:
+1. **Önce depoda var mı bak:** `videolar/*/img/` içinde aynı oyuncu/stadyum varsa yeniden kullan.
+2. **Wikimedia Commons (lisanslı, öncelikli):** `python3 tools/cdl.py videolar/<klasör>/build/cand jobs.json 6` — jobs: `[["anahtar", "arama sorgusu"], ...]` (ör. `["gerrard", "Steven Gerrard Liverpool"]`). Lisans ve kaynak `build/cand/_index.json`'a yazılır. Commons 429 verirse ya da sonuç yoksa 3. adıma geç.
+3. **Yandex (yedek):** yalnız Commons'ta bulunamayan anahtarlar için `python3 tools/ydl.py videolar/<klasör>/build/cand jobs.json 8`.
+- `python3 tools/sheet.py sheet.jpg <dosyalar...>` ile temas sayfası yap, Read ile bak. Seçim kuralları:
+  - Doğru kişi/olay olduğunu doğrula (forma numarası, kulüp, yıl). Yanlış oyuncu kullanmaktansa grafik kullan.
+  - **Filigranlı (Getty, AP, Reuters, PA, Alamy, Shutterstock), ajans künyeli ya da TV yayınından alınmış karelerden kaçın.** Yapay zekâ üretimi görsel kullanma.
+  - Görsel bulunamayan anlar için kodla çizilen bileşenleri kullan: `SB` skor tabelası, `TB` taktik tahtası, `FX` (trophy, versus, career...), harita (`map`).
+- Seçilenleri `videolar/<klasör>/img/<anahtar>.jpg` olarak kopyala. `README.md`'ye **her görsel için** kaynak sayfa URL'si ve (varsa) lisans/yazar yaz; Yandex'ten gelenleri "Yandex – <orijinal URL>" diye işaretle.
+
+## 5. Sinematik sahne (`build/storyboard.py`) — varsayılan
+Motor: `sinematik/motor/dosya.js`; derleyici `sinematik/motor/derle.py`; hat `sinematik/motor/uret.sh`. Örnekler: `sinematik/ornekler/salih-bozok/build/storyboard.py` (11 dk, harita dahil).
+Klasör yine `videolar/<YYYY-MM-DD>-<slug>/` (Metricool raw URL'leri aynı kalır). Görseller `img/<anahtar>.jpg` (.jpg tercih, ≤1600 px).
+`build/storyboard.py` sahneleri metindeki sırayla, kelimeye bağlı yazar. Zaman = `build/aligned.json`'da o kelime grubunun başlangıcı (birebir metinden kopyala; noktalama ve kesme işareti önemsiz):
+```python
+BASLIK = 'Konu: kısa açıklama'; TL_YEARS, TL_EVERY, TL_START = [1600, 1650], 10, 1622.4   # alttaki yıl şeridi
+SC('board', 'Sahnenin ilk kelimeleri', [            # mekân: 'board' (zümrüt pano), 'dark' (karanlık), 'map' (harita)
+    P('osman', 'kelime grubu', 'İSİM BANDI', w=820, crop=[0,0,1,.72], shift=-1.2),   # polaroid (shift<0: ilk karede hazır)
+    TI('kelime', '“BÜYÜK\nBAŞLIK”', 120, x=0, j=1, lineAt=[0, 'ikinci satır kelimesi']),  # başlık; j=1 öncekiyle aynı kadraj
+    TG('kelime', 'KÜÇÜK', '1622', 'ALT SATIR'),     # manila etiket
+    DC('kelime', ['BAŞLIK', 'KAYNAK', 'TARİH'], 'DAKTİLO ANAHTAR', keyAt='kelime', stamp=dict(text='DAMGA', t='kelime', x=.1, y=.3, rot=-.1)),
+    BD('kelime', 'SİYAH BANT', red=True, size=80),   # ebeveyninin altına iner
+    TH('osman', 'tag1'),                             # altın ip (görsel anahtarı / tag1 / doc1)
+    HT('osman', 'kelime', crop=[.1,.02,.8,.55], w=1100),  # nokta portre (dark)
+    CT('kelime', 0, 17, 'v => Math.round(v) + " YAŞINDA"', 220, dur=1.0, sub='ALT'),  # sayaç
+    ST('kelime', 'ÜSTÜ ÇİZİLEN', 'çizilecek kelime', 120),
+], year=1622.4, glitch=[('kelime', .35, .8)], boom=True)
+SC('map', 'kelime', [RT('kelime', ['istanbul', 'ankara'], 1.2), GD('kelime', 'ankara', 'ANKARA', square=True)],
+   cam=[(-.4, 'istanbul', .2), ('kelime', 'ankara', .3)])    # şehirler: derle.py içindeki PL sözlüğü (yoksa [lon, lat])
+```
+Kurallar (öğrenimlerden): **ilk sahne `board` + net yüzlü polaroid (w=1000, yüze yakın crop, shift=-1.2) + kanca yazısı `TI(..., font='cond')` (kalın Oswald, ≥150 punto, shift=-1.2), karanlıktan yavaş açılış yok, ilk karede ince serif başlık yok** (öğrenim 30, 32, 47); her cümlenin tek kahramanı; ortadaki "sen olsan?" `dark` sahnede büyük yazı; sözler/alıntılar `DC` belge + altında tam metin `TI`; kamera derleyicide otomatik (odak + pano sonu geri çekilme).
+Kontrol: `bash sinematik/motor/uret.sh videolar/<klasör> stills` → `videolar/<klasör>/stills/_sayfa.jpg`'yi Read ile incele (yazı taşması, boş pano, yüzü örten yazı); storyboard'u düzelt, yeniden `stills`.
+- **Kapak (zorunlu):** `kapak.json` (dosya stili; `bg: cork|dark`, `photo`, `crop`, `name`, `title[2]`, `title_red`, `stamp` ≤16 karakter; `motor/kapak.py` dokümanına bak). Son 7 videonun kapaklarıyla aynı düzeni art arda kullanma. `uret.sh final` kapağı ilk 2 kareye gömer.
+
+
+**Futbol bileşenleri (FOOTIGMA, `derle.py`):**
+```python
+SB('kelime', 'LIV', 'MIL', '3 : 3', '2005 FINAL')          # skor tabelası; skor değişimi = ardışık SB'ler. Yalnız doğrulanmış skor.
+TB('kelime', [[.2,.5,'#C9A66B'],[.6,.4,'#F5F5F5']], [[.2,.5,.6,.4]])   # taktik tahtası; gerçek dizilişe dayanmıyorsa BD('...','SCHEMATIC') ekle
+FX('kelime', 'versus', 'THE RIVALRY', ['MESSI','RONALDO'])  # kind: trophy, clock, player, versus, quote, jersey, ticket, career, news, evidence (en fazla 3-4 kısa satır)
+```
+`news`/`ticket` özgün editoryal grafiktir; gerçek gazete ya da bilet gibi sunulmaz. `quote` yalnız kaynağı olan bir söz için.
+Altyazı (kelime kelime, 3'lü gruplar) ve FOOTIGMA yazısı motor tarafından otomatik çizilir. Klasöre `profile.json` (ör. `{"caption_words": 2, "camera_drift": .03}`) koyarak değiştirilebilir.
+
+## 6. Render
+`bash sinematik/motor/uret.sh videolar/<klasör> final` (60 sn ≈ 4-5 dk; yarıda kalırsa aynı komut kaldığı yerden sürer) → `video.mp4` (< 90 MB) + `kapak.jpg`. Arka planda çalıştır. Bitince 3-4 kare çıkarıp bak (ilk kare kapak, ikinci saniyede yüz + kanca).
+Yedek (sinematik hat bozulursa): eski motor `scenes.py` + `python3 tools/viral.py render videolar/<klasör>` (örnekler `engine/ornekler/`, `videolar/2026-11-1*/scenes.py`).
+
+## 7. Metinler (İngilizce)
+- **`aciklama.txt`:** toplam en fazla 100 karakter, 4 hashtag dahil, emojisiz. Merak uyandıran tek cümle + 4 hashtag (ör. `#football #Liverpool #ChampionsLeague #Footigma`). Ana ismin adı geçer. Python `len()` ile kontrol et.
+- **`baslik.txt`:** YouTube başlığı, en fazla 70 karakter, kanca gibi; ana isim geçer.
+- **`ilk_yorum.txt`:** iki seçenekli soru + paylaşım çağrısı: "Luck or genius? Type 1 or 2. Send this to the friend who still argues about it."
+- **`etiketler.txt`:** YouTube etiketleri, satır başına bir tane (oyuncu, kulüp, turnuva, yıl, "football documentary").
+
+## 8. Depoya gönder
+```
+git add videolar/<klasör> takvim.md && git add -f videolar/<klasör>/build/storyboard.py && git commit -m "<konu> video" && git push origin main
+```
+`img/` ve `build/` .gitignore'da; video, kapak, metinler, sahne.js, storyboard.py (-f ile) ve README girer. Ağ hatasında 4 kez artan beklemeyle tekrar dene. Push sonrası:
+`curl -sI https://raw.githubusercontent.com/ayazkaradagg-glitch/footigma/main/videolar/<klasör>/video.mp4` → 200 ve doğru content-length.
+
+## 9. Metricool'da planla (tek paylaşım, üç platform, 21:00)
+Markaya bağlı ağlar (29 Kasım): Instagram, TikTok, YouTube. **Facebook bağlı değil**; bağlanırsa `providers`'a `{"network":"facebook"}` ve `"facebookData": {"type": "REEL"}` ekle. Her çalıştırmada `getBrandSettings` → `networksData` ile kontrol et, bağlı olmayan ağı ekleme.
+`createScheduledPost` — blogId `8426446`, info:
+```json
+{"autoPublish": true, "draft": false, "text": "<aciklama.txt>",
+ "media": ["https://raw.githubusercontent.com/ayazkaradagg-glitch/footigma/main/videolar/<klasör>/video.mp4"],
+ "videoThumbnailUrl": "https://raw.githubusercontent.com/ayazkaradagg-glitch/footigma/main/videolar/<klasör>/kapak.jpg",
+ "providers": [{"network":"instagram"},{"network":"tiktok"},{"network":"youtube"}],
+ "publicationDate": {"dateTime": "<YYYY-MM-DD>T21:00:00", "timezone": "Europe/Istanbul"},
+ "instagramData": {"type": "REEL", "showReelOnFeed": true, "isAiGenerated": false},
+ "tiktokData": {"privacyOption": "PUBLIC_TO_EVERYONE", "title": "<aciklama.txt>", "isAigc": false},
+ "youtubeData": {"title": "<baslik.txt>", "type": "short", "privacy": "public", "madeForKids": false, "category": "SPORTS", "tags": [<etiketler.txt>], "isAiGeneratedContent": false},
+ "firstCommentText": "<ilk_yorum.txt>", "hasNotReadNotes": false, "shortener": false, "smartLinkData": {"ids": []}, "descendants": [], "mediaAltText": []}
+```
+- TikTok `title` ZORUNLU. YouTube `category` "SPORTS" reddedilirse "ENTERTAINMENT" ile bir kez dene ve raporda yaz.
+- Yapay zekâ bayrakları `false` çünkü hat yapay zekâ görseli kullanmıyor. Bir videoda yapay zekâ üretimi bir görsel kullanılırsa üç bayrak da `true` olur.
+- `VIDEO_THUMBNAIL_NOT_APPLICABLE` gelirse `videoThumbnailUrl` olmadan bir kez daha dene. Başka hata: bir kez tekrar, yine olmazsa mesajı raporda olduğu gibi yaz, takvimde `hazır` bırak.
+- **Saat kaçtıysa** (rutin gecikti): en az 15 dk sonrasına, en geç 23:30'a planla; o da geçtiyse ertesi gün 21:00 değil, ertesi günün videosuyla çakışmaması için 12:00'ye koy. Raporda yaz.
+- Başarılıysa takvim satırını `planlandı (21:00, tek paylaşım)` yap, commit + push.
+
+## 9b. Uzun video (yalnız `uzun-takvim.md`'de satır varsa)
+Orijinal kitteki 9b adımı geçerli (`_yedek-orijinal/.claude/skills/viral/SKILL.md`), şu farklarla: İngilizce, ≈ 1.400-1.600 kelime (~10 dk), `YATAY=1`, YouTube `"type": "video"`, `"category": "SPORTS"`; başlık kalıbı "<Player/Club>: <merak boşluğu>"; başlıkta ve kapakta ölüm/şiddet kelimesi yok. Kısa video her zaman önceliklidir.
+
+## 10. Kontrol + rapor
+- `python3 tools/analiz.py videolar/<klasör>` ile kanca kontrolü; "Tarihle başlıyor" ya da "İlk 0.6 sn'de ekranda yazı yok" uyarısı varsa planlamadan önce düzelt (metin → ses → storyboard → render).
+- Render sonrası 3-4 kare çıkarıp bak: ilk kare kapak, 2. saniyede net yüz + kanca yazısı, altyazı okunuyor, yazı taşması yok.
+- Kullanıcıya kısa Türkçe özet: konu, süre, yayın saati, açıklama, görsel kaynakları (Commons/Yandex sayısı), emin olunmayan noktalar.
+
+## 11. Takvim
+Takvimde bugünden sonraki 2 günün satırı yoksa yeni konu ekle. Önceki konularla çakışmasın. Haftalık karışım (her biri en az bir kez):
+- "X or Y?" karşılaştırması (iki tanınmış isim),
+- gizem / açıklanamayan olay (ör. Ronaldo 1998),
+- büyük geri dönüş ya da imkânsız zafer,
+- ihanet / skandal / kayıp efsane (kanıtlı, söylenti söylenti olarak).
