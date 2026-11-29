@@ -40,7 +40,7 @@ def main(src, out):
     if not voice:
         sys.exit("ELEVENLABS_VOICE_ID yok: İngilizce bir ElevenLabs ses kimliğini .env dosyasına ya da ortam değişkenine ekle.")
     body = json.dumps({"text": text, "model_id": MODEL}).encode()
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_192"
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_128"
     req = urllib.request.Request(url, data=body, headers={"xi-api-key": key(), "Content-Type": "application/json"})
     try:
         data = urllib.request.urlopen(req, timeout=600).read()
