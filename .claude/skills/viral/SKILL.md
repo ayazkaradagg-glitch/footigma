@@ -55,7 +55,7 @@ python3 tools/viral.py voice videolar/<klasör>
 ## 4. Görseller (önce Commons, sonra Yandex)
 Adı geçen her kişi, kulüp, stadyum ve olay için gerçek görsel. Sıra:
 1. **Önce depoda var mı bak:** `videolar/*/img/` içinde aynı oyuncu/stadyum varsa yeniden kullan.
-2. **Wikimedia Commons (lisanslı, öncelikli):** `python3 tools/cdl.py videolar/<klasör>/build/cand jobs.json 6` — jobs: `[["anahtar", "arama sorgusu"], ...]` (ör. `["gerrard", "Steven Gerrard Liverpool"]`). Lisans ve kaynak `build/cand/_index.json`'a yazılır. Commons 429 verirse ya da sonuç yoksa 3. adıma geç.
+2. **Wikimedia Commons (lisanslı, öncelikli):** cdl.py'yi `timeout 150` ile çalıştır: `timeout 150 python3 tools/cdl.py videolar/<klasör>/build/cand jobs.json 6` — jobs: `[["anahtar", "arama sorgusu"], ...]` (ör. `["gerrard", "Steven Gerrard Liverpool"]`). Lisans ve kaynak `build/cand/_index.json`'a yazılır. İlk 429/bağlantı hatasında "COMMONS ERİŞİLEMİYOR → Yandex" yazıp çıkar (kod 3), 120 sn'de durur; o zaman ya da sonuç yoksa 3. adıma geç, bekleme.
 3. **Yandex (yedek):** yalnız Commons'ta bulunamayan anahtarlar için `python3 tools/ydl.py videolar/<klasör>/build/cand jobs.json 8`.
 - `python3 tools/sheet.py sheet.jpg <dosyalar...>` ile temas sayfası yap, Read ile bak. Seçim kuralları:
   - Doğru kişi/olay olduğunu doğrula (forma numarası, kulüp, yıl). Yanlış oyuncu kullanmaktansa grafik kullan.
