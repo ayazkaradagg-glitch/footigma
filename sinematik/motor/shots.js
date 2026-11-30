@@ -144,7 +144,7 @@ function drawShot(ctx, t, sc) {
     const lab = sc.labels || [];
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     [[lab[0], hh - 40, c[0], 0], [lab[1], hh + 110, c[1], 1]].forEach(([s, y, col, i]) => { if (!s) return; const a = clamp((t - sc.t - .25 - i * .12) / .35); if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; const fs = fitFont(ctx, s.toUpperCase(), 700, 84, COND, W * .58); /* VS rozetiyle çakışmasın */ ctx.fillStyle = col; ctx.fillRect(W * .07, y - fs * .82, 14, fs * .9); ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 20; ctx.fillStyle = '#fff'; ctx.fillText(s.toUpperCase(), W * .07 + 34, y); ctx.restore(); });
-    const vs = clamp((t - sc.t - .35) / .4); if (vs > 0) { ctx.save(); ctx.translate(W * .78, hh); ctx.scale(backOut(vs), backOut(vs)); ctx.fillStyle = '#0B0B0B'; ctx.beginPath(); ctx.arc(0, 0, 78, 0, TAU); ctx.fill(); ctx.strokeStyle = GOLD; ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = GOLD; ctx.font = `700 70px ${COND}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('VS', 0, 4); ctx.restore(); }
+    const vs = sc.vs === '' ? 0 : clamp((t - sc.t - .35) / .4); if (vs > 0) { ctx.save(); ctx.translate(W * .78, hh); ctx.scale(backOut(vs), backOut(vs)); ctx.fillStyle = '#0B0B0B'; ctx.beginPath(); ctx.arc(0, 0, 78, 0, TAU); ctx.fill(); ctx.strokeStyle = GOLD; ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = GOLD; ctx.font = `700 70px ${COND}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sc.vs || 'VS', 0, 4); ctx.restore(); }
     scrims(ctx, .25, .55);
   } else { // type: görsel varsa üst %62'de net ve hareketli görsel, yazı görselin alt kenarında; görsel yoksa hareketli grafik zemin
     bgGradient(ctx, sc, t);
@@ -361,7 +361,7 @@ function gTransfer(ctx, o, t) {
 }
 // ---------------- v1.4: hikâyeye uygun semboller (basit geometrik şekil yerine) ----------------
 // ICON(ctx, ad, boyut, renk, u): (0,0) merkezli çizer. u = animasyon ilerlemesi (kırılan kupa, yanan alev vb.)
-const ICONS = ['cup', 'cup_broken', 'ball', 'x', 'check', 'star', 'hourglass', 'calendar', 'flame', 'crown', 'eye', 'lock', 'whistle', 'boot', 'clock', 'medal'];
+const ICONS = ['cup', 'cup_broken', 'ball', 'x', 'check', 'star', 'hourglass', 'calendar', 'flame', 'crown', 'eye', 'lock', 'whistle', 'boot', 'clock', 'medal', 'phone', 'document', 'medical'];
 function cupPath(ctx, s) { const k = s / 300; ctx.beginPath(); ctx.moveTo(-95 * k, -150 * k); ctx.lineTo(95 * k, -150 * k); ctx.bezierCurveTo(95 * k, -20 * k, 55 * k, 40 * k, 0, 48 * k); ctx.bezierCurveTo(-55 * k, 40 * k, -95 * k, -20 * k, -95 * k, -150 * k); }
 function cupBody(ctx, s, fill, line) { const k = s / 300; ctx.fillStyle = fill; ctx.strokeStyle = fill; cupPath(ctx, s); ctx.fill(); ctx.lineWidth = 16 * k; ctx.beginPath(); ctx.arc(-110 * k, -95 * k, 42 * k, Math.PI * .55, Math.PI * 1.45); ctx.stroke(); ctx.beginPath(); ctx.arc(110 * k, -95 * k, 42 * k, -Math.PI * .45, Math.PI * .45); ctx.stroke();
   ctx.fillRect(-14 * k, 46 * k, 28 * k, 70 * k); ctx.fillRect(-70 * k, 112 * k, 140 * k, 26 * k); ctx.fillRect(-85 * k, 136 * k, 170 * k, 26 * k); if (line) { ctx.strokeStyle = line; ctx.lineWidth = 3 * k; cupPath(ctx, s); ctx.stroke(); } }
@@ -395,6 +395,18 @@ function ICON(ctx, name, s, col, u = 1) {
   else if (name === 'whistle') { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(-20 * k, 30 * k, 95 * k, 0, TAU); ctx.fill(); ctx.fillRect(-20 * k, -65 * k, 170 * k, 75 * k); ctx.fillStyle = '#0B0B0B'; ctx.beginPath(); ctx.arc(-20 * k, 30 * k, 38 * k, 0, TAU); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 10 * k; ctx.beginPath(); ctx.arc(-120 * k, -80 * k, 40 * k, 0, TAU); ctx.stroke(); }
   else if (name === 'boot') { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-120 * k, -150 * k); ctx.lineTo(-20 * k, -150 * k); ctx.lineTo(-10 * k, 10 * k); ctx.bezierCurveTo(60 * k, 20 * k, 150 * k, 40 * k, 150 * k, 90 * k); ctx.lineTo(150 * k, 120 * k); ctx.lineTo(-130 * k, 120 * k); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#0B0B0B'; for (let i = 0; i < 4; i++) ctx.fillRect((-100 + i * 70) * k, 120 * k, 26 * k, 28 * k); }
   else if (name === 'clock') { ctx.strokeStyle = c; ctx.lineWidth = 16 * k; ctx.beginPath(); ctx.arc(0, 0, 140 * k, 0, TAU); ctx.stroke(); ctx.lineWidth = 14 * k; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -95 * k); ctx.stroke(); const a = -Math.PI / 2 + u * TAU; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 115 * k, Math.sin(a) * 115 * k); ctx.stroke(); }
+  else if (name === 'phone') { // v1.4 ek: 80'ler tuğla cep telefonu; u ilerledikçe hafif titrer ve çalma dalgaları yayılır
+    ctx.rotate(.06 * Math.sin(u * 40) * clamp((u - .15) / .2)); ctx.fillStyle = '#1C1C1C'; ctx.strokeStyle = c; ctx.lineWidth = 8 * k; rrect(ctx, -62 * k, -120 * k, 124 * k, 270 * k, 22 * k); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c; ctx.fillRect(28 * k, -205 * k, 18 * k, 90 * k); ctx.fillStyle = 'rgba(160,200,150,.85)'; rrect(ctx, -40 * k, -95 * k, 80 * k, 52 * k, 6 * k); ctx.fill();
+    ctx.fillStyle = hexA(c, .9); for (let r = 0; r < 4; r++) for (let q = 0; q < 3; q++) { rrect(ctx, (-38 + q * 28) * k, (-20 + r * 34) * k, 20 * k, 22 * k, 4 * k); ctx.fill(); }
+    ctx.strokeStyle = c; ctx.lineWidth = 9 * k; for (let i = 0; i < 3; i++) { const f = ((u * 2.2) + i / 3) % 1; ctx.globalAlpha = (1 - f) * clamp((u - .15) / .2); ctx.beginPath(); ctx.arc(0, -40 * k, (95 + f * 90) * k, -Math.PI * .32, Math.PI * .32); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -40 * k, (95 + f * 90) * k, Math.PI * .68, Math.PI * 1.32); ctx.stroke(); } ctx.globalAlpha = 1; }
+  else if (name === 'document') { // v1.4 ek: kâğıt + gri satırlar (okunacak yazı değil), alt köşede imza çizgisi u ile çizilir
+    ctx.fillStyle = 'rgba(242,236,222,.96)'; ctx.beginPath(); ctx.moveTo(-110 * k, -150 * k); ctx.lineTo(60 * k, -150 * k); ctx.lineTo(110 * k, -100 * k); ctx.lineTo(110 * k, 150 * k); ctx.lineTo(-110 * k, 150 * k); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.moveTo(60 * k, -150 * k); ctx.lineTo(60 * k, -100 * k); ctx.lineTo(110 * k, -100 * k); ctx.fill(); ctx.fillStyle = 'rgba(60,60,60,.45)'; for (let i = 0; i < 6; i++) ctx.fillRect(-80 * k, (-105 + i * 32) * k, (i === 5 ? 90 : 160) * k, 10 * k);
+    const e = clamp((u - .2) / .6); ctx.strokeStyle = c; ctx.lineWidth = 7 * k; ctx.beginPath(); for (let i = 0; i <= 24 * e; i++) { const x = -70 + i * 6, y = 112 + Math.sin(i * .9) * 12; i ? ctx.lineTo(x * k, y * k) : ctx.moveTo(x * k, y * k); } ctx.stroke(); }
+  else if (name === 'medical') { // v1.4 ek: kırmızı haç + bandaj
+    const p = backOut(clamp(u / .5)); ctx.scale(p, p); ctx.fillStyle = '#C8102E'; ctx.beginPath(); ctx.arc(0, 0, 140 * k, 0, TAU); ctx.fill(); ctx.fillStyle = '#F4F1EA'; ctx.fillRect(-30 * k, -95 * k, 60 * k, 190 * k); ctx.fillRect(-95 * k, -30 * k, 190 * k, 60 * k);
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 8 * k; ctx.beginPath(); ctx.arc(0, 0, 125 * k, 0, TAU); ctx.stroke(); }
   else { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 0, 90 * k, 0, TAU); ctx.fill(); WARN.add('bilinmeyen sembol: ' + name); }
   ctx.restore();
 }

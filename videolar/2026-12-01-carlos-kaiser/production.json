@@ -1,0 +1,11 @@
+{
+  "series": "dark-side",
+  "overrides": {
+    "accent": "#C9A66B",
+    "look": {
+      "grade": {"brightness": 1.06, "contrast": 1.16, "saturate": 0.72, "sepia": 0.18, "tint": "rgba(140,90,40,.12)"},
+      "bg": ["#0B0F0D", "#2A1410"],
+      "captions": {"highlight": "#C9A66B"}
+    }
+  }
+}
