@@ -6,7 +6,7 @@ GOLD, INTER, YEL, GRN = '#C9A66B', '#0A3D91', '#FFDF00', '#009C3B'
 HIGHLIGHT = ['Adriano', 'Emperor', 'Vila', 'Cruzeiro', 'Flamengo', 'Inter', 'Imperatore', 'Argentina', 'Almir', 'Roma', 'Corinthians']
 RUMOURS = ['lonely', 'depressed', 'drinking', 'waste']
 IMGINFO = {
-    'hook': 'Adriano (Emperor) in the Inter Milan number 10 shirt with Scudetto badge, Serie A, San Siro, Milan, 2007-08 season; had everything football could offer',
+    'hook': 'Adriano (Emperor) in the Inter Milan number 10 shirt with Scudetto badge and centenary crest (1908-2008), Serie A, Milan, 2008-09 season; had everything football could offer',
     'emperor_back': 'Adriano from behind, ADRIANO 10 Inter Milan shirt, applauding the San Siro crowd, Milan, mid-2000s; they called him the Emperor',
     'inter_celeb_wide': 'Adriano celebrating a goal for Inter Milan against Sampdoria, Serie A, San Siro, mid-2000s; one thing he wanted back',
     'vila': 'Vila Cruzeiro favela, Campo do Ordem pitch, Penha, Rio de Janeiro; where Adriano grew up',
@@ -43,7 +43,7 @@ SH('full', 'Adriano had everything', img='hook', move='in', lead=0, focus=[.5, .
 SH('pan', 'They called him the', img='inter_celeb_wide', imgs=['emperor_back'], move='right', focus=[.5, .3])
 # 3) Çocukluk + Flamengo çıkışı: Vila Cruzeiro → Penha/Rio (doğrulanmış çocukluk ve 2000 Flamengo fotoğrafı yok → mahallenin kendisi)
 SH('parallax', 'He grew up in', img='vila', imgs=['penha_day'], move='down', items=[
-    LT('Vila Cruzeiro', 'Vila Cruzeiro', sub='RIO DE JANEIRO'),
+    LT('Vila Cruzeiro', 'Vila Cruzeiro', sub='RIO DE JANEIRO', until='Flamengo gave'),
     K('Flamengo gave', '*FLAMENGO*\nDEBUT · 2000', 120, style='rise', color=GOLD),
 ])
 # 5) ANAHTAR AN 1: Inter'e geliş
@@ -65,10 +65,10 @@ SH('type', 'So how does', img='question', focus=[.5, .14], items=[
     K('So how does', 'HOW DO YOU\nLOSE A *CROWN?*', 128, style='type'),
 ])
 # 10) CLIMAX: Copa América 2004 — Arjantin, son dakika, penaltılar, gol krallığı (montaj)
-SH('full', 'In July 2004', img='copa_duel', focus=[.62, .35], imgs=['copa_celeb', 'copa_trophy'], climax=True, peak=True, colors=[YEL, GRN],
+SH('full', 'In July 2004', img='copa_duel', focus=[.62, .2], imgs=['copa_celeb', 'copa_trophy'], climax=True, peak=True, colors=[YEL, GRN],
    grade={'saturate': 1.15}, items=[
     G('final', 'Copa América final', year=2004, comp='Copa América final', opp='Argentina', venue='Lima, Peru', won=True, until='Seven goals'),
-    N('Seven goals', 0, 7, sub='TOP SCORER', color=YEL),
+    K('Seven goals', '*7* GOALS\nTOP SCORER', 150, style='rise', slot='low', color=YEL),
 ])
 # 11) ANAHTAR AN 2: babasının ölümü — sade: siyah-beyaz, yavaş dip, efekt/flaş/parçacık yok
 SH('full', 'Nine days later', img='father_bw', key=True, color=False, move='in', kb=.04, fx='none', tr={'type': 'dip', 'dur': 1.2}, focus=[.5, .3], items=[
@@ -93,7 +93,7 @@ SH('full', 'In 2009, he went', img='fla_presentation', imgs=['fla_2009'], key=Tr
 SH('split', 'Roma and Corinthians', img='roma', img2='corinthians', labels=['ROMA', 'CORINTHIANS'], colors=['#8E1F2F', '#F5F5F5'], focus=[.5, .3], focus2=[.5, .3])
 # 17) Bugün: kendi tanımı
 SH('parallax', 'Today, he calls', img='farewell2024', move='in', focus=[.3, .35], items=[
-    K('biggest waste', '“FOOTBALL’S\n*BIGGEST WASTE*”', 112, style='fade'),
+    K('biggest waste', '“FOOTBALL’S\n*BIGGEST WASTE*”', 112, style='fade', slot='low'),
 ])
 # 18) Vila Cruzeiro'da huzur
 SH('full', 'In Vila Cruzeiro, he', img='penha_night', move='out', kb=.05, fx='dust', items=[
