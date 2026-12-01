@@ -22,7 +22,6 @@ IMGINFO = {
     'copa_trophy': 'Adriano holding the Copa America trophy after Brazil won the final on penalties, Lima, Peru, 2004',
     'sansiro_dusk': 'San Siro stadium, Milan, empty at dusk; Adriano in his own words about his father death',
     'confed_awards': 'Adriano with the Golden Ball and Golden Shoe trophies, Brazil, 2005 FIFA Confederations Cup, Frankfurt, Germany',
-    'inter_2007': 'Adriano for Inter Milan, Serie A, San Siro, 2006-07 season; league titles with Inter',
     'lonely': 'Adriano with his head down in an Inter Milan shirt against Juventus, Serie A, Italy, 2005-08; lonely and depressed in Italy',
     'praying': 'Adriano looking up with hands together in an Inter Milan shirt, Serie A, Italy, 2006-08; depressed in Italy, started drinking',
     'fla_presentation': 'Adriano smiling in a Flamengo shirt at his return presentation, Rio de Janeiro, 2009; went home',
@@ -82,9 +81,9 @@ SH('full', 'In his own words', img='sansiro_dusk', move='up', fx='dust', lock=Tr
     K("My father's", "“MY FATHER'S DEATH\nCHANGED MY LIFE\n*FOREVER*.”", 104, style='fade', sub="ADRIANO · THE PLAYERS' TRIBUNE"),
 ])
 # 13) Başarılar sürdü (tek nedene bağlama yok)
-SH('parallax', 'The trophies kept', img='confed_awards', imgs=['inter_2007'], focus=[.5, .3], lock=True, items=[
+SH('parallax', 'The trophies kept', img='confed_awards', focus=[.5, .3], lock=True, items=[
     G('icons', 'the 2005', items=[['cup', 'CONFEDERATIONS CUP', '2005'], ['medal', 'GOLDEN BALL', 'BEST PLAYER'], ['ball', 'GOLDEN SHOE', 'TOP SCORER']],
-      title='Germany 2005', until='league titles'),
+      title='Germany 2005'),
 ])
 # 14) Duygusal mücadele — yalnız kendi beyanıyla
 SH('pan', 'But Adriano later', img='praying', focus=[.32, .4], imgs=['lonely'], move='right', fx='dust', tr='fade', lock=True)
