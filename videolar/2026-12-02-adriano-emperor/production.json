@@ -37,7 +37,10 @@
         "ball",
         "medal",
         "calendar"
-      ]
+      ],
+      "climax": {
+        "montage": 2.5
+      }
     },
     "palette": {
       "inter": [

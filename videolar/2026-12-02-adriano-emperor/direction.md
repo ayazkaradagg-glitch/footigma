@@ -10,17 +10,18 @@
 |---|---|---|---|
 | 1 | Kanca | full | ikonik Inter portresi + büyük tipografi |
 | 2 | Lakap + vaat | pan → sırt "ADRIANO 10" | yatay sevinç fotoğrafı taranır; vaat cümlesi görselle bekler |
-| 3 | Vila Cruzeiro + Flamengo 2000 | parallax | çocukluk fotoğrafı yok → mahalle; katmanlı yavaş hareket |
-| 4 | Inter'e geliş (key) | full (hero) | 2001 Bernabéu serbest vuruşu + transfer grafiği |
-| 5 | Kiralıklar | pan | Fiorentina → Parma |
+| 3 | Vila Cruzeiro | parallax | doğrulanmış Commons Igreja da Penha; bant gerçek yeri söyler |
+| 3b | Flamengo 2000 | type (kırmızı-siyah kart) | doğrulanmış 2000-01 fotoğrafı yok → kodla çizilmiş kart |
+| 4 | Inter'e geliş (key) | pan | 14 Ağustos 2001 Bernabéu frikiği + transfer grafiği |
+| 5 | Kiralıklar | parallax | Fiorentina → Parma |
 | 6 | 2004 dönüş + sol ayak | full | kariyer çizgisi, yavaş yakınlaşma |
 | 7 | L'Imperatore | parallax | sinematik altın tipografi |
 | 8 | Soru | type + portre | izleyiciyi içine çeken cümle |
-| 9 | CLIMAX Copa 2004 | full montaj | düello → sevinç → kupa; final kartı + 7 TOP SCORER |
-| 10 | Babasının ölümü (key) | sade, siyah-beyaz, dip | flaş/parçacık/konfeti yok |
-| 11 | "In his own words" | boş San Siro, toz | kaynaklı kısa alıntı |
-| 12 | 2005 + Inter şampiyonlukları | full | başarılar sürdü |
-| 13 | Yalnızlık/depresyon | parallax | kendi beyanı, yargısız |
+| 9 | CLIMAX Copa 2004 | full montaj (4 görsel, her biri bir kez, 2,5 sn) | final kartı 2-2 WON + TOP SCORER |
+| 10 | Babasının ölümü (key) | fotoğrafsız karanlık kart, 1,6 sn dip, siyah-beyaz | babanın doğrulanmış fotoğrafı yok; ad + AUGUST 2004; efekt yok, müzik yalnız piyano |
+| 11 | "In his own words" | full, boş San Siro, toz | Players' Tribune'den birebir tam alıntı |
+| 12 | 2005 + Inter şampiyonlukları | parallax + semboller | kupa · Altın Top · Altın Ayakkabı (konfeti yok) |
+| 13 | Yalnızlık/depresyon | pan | kendi beyanı, yargısız |
 | 14 | 2009 eve dönüş (key) | full | HOME + 19 GOALS |
 | 15 | Roma / Corinthians | split | istikrarsızlık |
 | 16-17 | "biggest waste" / "peace" | parallax / full | 2024 veda maçı, Penha gece |
