@@ -1,0 +1,131 @@
+{
+  "series": "untold-stories",
+  "overrides": {
+    "music": "nostalgic",
+    "accent": "#C9A66B",
+    "look": {
+      "grade": {
+        "brightness": 1.07,
+        "contrast": 1.06,
+        "saturate": 0.95,
+        "sepia": 0.04,
+        "tint": "rgba(20,60,140,.10)"
+      },
+      "bg": [
+        "#05070D",
+        "#0E2A5C"
+      ],
+      "captions": {
+        "highlight": "#C9A66B"
+      },
+      "overlays": {
+        "particles": "dust",
+        "flash": false,
+        "leaks": 0.1
+      },
+      "layouts": {
+        "full": 3,
+        "pan": 2,
+        "parallax": 4,
+        "type": 1,
+        "split": 1,
+        "blur": 0,
+        "board": 0
+      },
+      "symbols": [
+        "crown",
+        "ball",
+        "medal",
+        "calendar"
+      ]
+    },
+    "palette": {
+      "inter": [
+        "#0A3D91",
+        "#0B0B0B"
+      ],
+      "brazil": [
+        "#FFDF00",
+        "#009C3B"
+      ],
+      "gold": "#C9A66B"
+    },
+    "music_curve": [
+      [
+        0,
+        1.0,
+        1
+      ],
+      [
+        8,
+        0.8,
+        0.9
+      ],
+      [
+        13,
+        0.95,
+        1
+      ],
+      [
+        18,
+        1.1,
+        1.1
+      ],
+      [
+        24,
+        1.1,
+        1.1
+      ],
+      [
+        30,
+        1.25,
+        1.2
+      ],
+      [
+        34.5,
+        1.0,
+        1
+      ],
+      [
+        35.3,
+        0.5,
+        0.12
+      ],
+      [
+        42,
+        0.5,
+        0.2
+      ],
+      [
+        47,
+        0.62,
+        0.45
+      ],
+      [
+        52,
+        0.8,
+        0.75
+      ],
+      [
+        57,
+        0.72,
+        0.6
+      ],
+      [
+        60,
+        0.5,
+        0.35
+      ],
+      [
+        67,
+        0.45,
+        0.25
+      ],
+      [
+        75,
+        0.38,
+        0.2
+      ]
+    ]
+  }
+}

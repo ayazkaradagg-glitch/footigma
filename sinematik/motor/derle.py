@@ -414,7 +414,7 @@ if LOOK:
             if not (_toks(IMGINFO[im]) & _toks(words)): CHECKS.append(f"görsel-cümle ilişkisi zayıf ({sc['t']:.1f} sn): {im} = {IMGINFO[im]!r}, anlatılan: {' '.join(words.split()[:12])!r}")
     # rivayet: lanet/efsane/söylenti ifadeleri (RUMOURS) kesin gerçek gibi söylenemez — giriş cümlesi dahil
     RUM = [r.lower() for r in globals().get('RUMOURS', [])] + ['curse', 'cursed', 'jinx', 'hex', 'haunt', 'haunted', 'doomed', 'spell']
-    HEDGE = re.compile(r"\b(legend|legends|reportedly|allegedly|supposedly|rumou?r\w*|myth\w*|so the story goes|story goes|they say|it is said|said to|according to|claimed|some say|some believe|fans believe|folklore|whispers?)\b", re.I)
+    HEDGE = re.compile(r"\b(legend|legends|reportedly|allegedly|supposedly|rumou?r\w*|myth\w*|so the story goes|story goes|they say|it is said|said to|according to|claimed|some say|some believe|fans believe|folklore|whispers?|later said|in his own words|in her own words|he says|she says|he said|she said|he admitted|calls himself)\b", re.I)
     sents = re.split(r'(?<=[.!?…])\s+', open(f'{R}/script.txt').read().strip()) if os.path.exists(f'{R}/script.txt') else []
     prev_h = False
     for si_, s_ in enumerate(sents):

@@ -108,8 +108,14 @@ if M['step'] <= 2.0 and not LEGACY:
     for tt in np.arange(1.0, DUR - 2, M['step'] / 2): place(perc, hit()[:int(.5 * SR)], tt, .35)
 # yoğunluk eğrisi: kanca güçlü, ortada nefes, zirvelerde kabarma, kapanışta yükseliş
 inten = np.interp(t, [0, 2, 5, DUR * .35, DUR * .45, DUR * .7, DUR - 8, DUR - 2, DUR], [1.1, 1.1, .75, .85, .7, .9, .75, .95, .4])
+# isteğe bağlı hikâye eğrisi (production.json overrides.music_curve = [[sn, yoğunluk, dron_çarpanı], ...]);
+# ör. yükselişte dolu, kırılmada yalnız piyano (dron çarpanı ~0), finalde sakin. Verilmezse yukarıdaki genel eğri.
+drn = np.ones(N)
+if P.get('music_curve'):
+    MC = sorted(P['music_curve']); xs = [c[0] for c in MC]
+    inten = np.interp(t, xs, [c[1] for c in MC]); drn = np.interp(t, xs, [c[2] if len(c) > 2 else 1 for c in MC])
 for pk in E.get('peaks') or []: inten = inten + .45 * np.exp(-((t - pk - .6) / 1.4) ** 2)
-mus = mus / max(1e-9, np.max(np.abs(mus))) * inten * np.interp(t, [0, .5, DUR - 2, DUR], [0, 1, 1, 0])
+mus = mus / max(1e-9, np.max(np.abs(mus))) * inten * drn * np.interp(t, [0, .5, DUR - 2, DUR], [0, 1, 1, 0])
 pia = pia / max(1e-9, np.max(np.abs(pia))) * inten
 if np.max(np.abs(perc)) > 0: perc = perc / np.max(np.abs(perc)) * inten
 
