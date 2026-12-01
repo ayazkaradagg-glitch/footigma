@@ -20,7 +20,7 @@ const OBJECTS = [
 {"type": "g", "kind": "trophy", "title": "Confederations Cup", "sub": "GERMANY · 2005", "slot": "mid", "t0": 44.99, "t1": 47.65, "id": "g12", "space": "shot", "sc": 11},
 {"type": "k", "text": "*HOME*", "size": 170, "style": "rise", "slot": "top", "t0": 53.39, "t1": 56.33, "id": "k13", "space": "shot", "sc": 13},
 {"type": "num", "frm": 0, "to": 19, "prefix": "", "suffix": " GOALS", "sub": "BRASILEIRÃO CHAMPIONS", "dur": 1.2, "size": 260, "dec": 0, "slot": "top", "roll": false, "color": "#C9A66B", "t0": 56.33, "t1": 57.79, "id": "num14", "space": "shot", "sc": 13},
-{"type": "k", "text": "“FOOTBALL’S\n*BIGGEST WASTE*”", "size": 112, "style": "fade", "slot": "low", "t0": 62.15, "t1": 63.25, "id": "k15", "space": "shot", "sc": 15},
+{"type": "k", "text": "“FOOTBALL'S\n*BIGGEST WASTE*”", "size": 112, "style": "fade", "slot": "low", "t0": 62.15, "t1": 63.25, "id": "k15", "space": "shot", "sc": 15},
 {"type": "k", "text": "*PEACE.*", "size": 190, "style": "fade", "slot": "top", "t0": 66.19, "t1": 67.05, "id": "k16", "space": "shot", "sc": 16},
 {"type": "k", "text": "THE EMPEROR\n*AND THE SON*", "size": 118, "style": "rise", "y": 0.5, "t0": 67.05, "t1": 75.11, "id": "k17", "space": "shot", "sc": 17}
 ];

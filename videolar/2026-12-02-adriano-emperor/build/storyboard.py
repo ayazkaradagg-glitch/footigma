@@ -93,7 +93,7 @@ SH('full', 'In 2009, he went', img='fla_presentation', imgs=['fla_2009'], key=Tr
 SH('split', 'Roma and Corinthians', img='roma', img2='corinthians', labels=['ROMA', 'CORINTHIANS'], colors=['#8E1F2F', '#F5F5F5'], focus=[.5, .3], focus2=[.5, .3])
 # 17) Bugün: kendi tanımı
 SH('parallax', 'Today, he calls', img='farewell2024', move='in', focus=[.3, .35], items=[
-    K('biggest waste', '“FOOTBALL’S\n*BIGGEST WASTE*”', 112, style='fade', slot='low'),
+    K('biggest waste', "“FOOTBALL'S\n*BIGGEST WASTE*”", 112, style='fade', slot='low'),
 ])
 # 18) Vila Cruzeiro'da huzur
 SH('full', 'In Vila Cruzeiro, he', img='penha_night', move='out', kb=.05, fx='dust', items=[
