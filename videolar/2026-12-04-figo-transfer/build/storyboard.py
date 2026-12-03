@@ -59,7 +59,7 @@ SH('pan', 'Florentino Pérez promised', img='bernabeu', move='left', focus=[.5, 
 # 5) Ön anlaşma: fotoğrafsız hareketli grafik (koyu zemin + ince altın çizgiler). Belge ILLUSTRATION, okunur madde metni yok.
 #    Taraflar (Veiga – Pérez): Goal ("reportedly dated July 1 and signed by Figo's agent Jose Veiga"), Bleacher Report, ESPN Deportes.
 SH('type', 'His agent, José Veiga', bg=['#050407', '#1C150C'], fx='none', items=[
-    G('pact', 'reportedly signed', head='PRE-AGREEMENT · REPORTEDLY', parties=['JOSÉ VEIGA', 'FLORENTINO PÉREZ'], conds=['PÉREZ WINS', 'FIGO STAYS'],
+    G('pact', 'His agent', head='PRE-AGREEMENT · REPORTEDLY', parties=['JOSÉ VEIGA', 'FLORENTINO PÉREZ'], conds=['PÉREZ WINS', 'FIGO STAYS'],
       result='PENALTY', label='ILLUSTRATION', cues=[['signed'], ['won'], ['stayed'], ['penalty']]),
     N('5 billion', 0, 5000000000, sub='PESETAS · REPORTED', size=150, y=.655, color=GOLD, roll=False),
 ])
