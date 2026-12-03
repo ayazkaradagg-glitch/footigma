@@ -78,7 +78,7 @@ SH('pan', 'Figo later said', img='symbol', move='left', focus=[.45, .5], grade=G
 ])
 # 9) Barcelona yönetimi: Gaspart'ın sözü (atıf)
 SH('parallax', "Barcelona's Joan Gaspart", img='gaspart', move='in', focus=[.5, .35], grade=G_BARCA, items=[
-    LT('Joan Gaspart', 'JOAN GASPART', sub='FC BARCELONA PRESIDENT'),
+    LT("Barcelona's Joan", 'JOAN GASPART', sub='FC BARCELONA PRESIDENT', y=.6),
     K('traitor', '“TRAITOR”', 170, style='stamp', slot='top'),
 ])
 # 10) Taraftar algısı — tek görselsiz yazı sahnesi (karanlık bordo)

@@ -19,7 +19,7 @@ const OBJECTS = [
 {"type": "num", "frm": 0, "to": 10, "prefix": "", "suffix": " BILLION", "sub": "PESETAS", "dur": 1.2, "size": 260, "dec": 0, "slot": "top", "roll": false, "color": "#C9A66B", "t0": 36.35, "t1": 39.57, "id": "num11", "space": "shot", "sc": 6},
 {"type": "k", "text": "WORLD *RECORD*", "size": 150, "style": "slam", "slot": "low", "t0": 38.17, "t1": 39.57, "id": "k12", "space": "shot", "sc": 6},
 {"type": "k", "text": "NOT *VALUED*", "size": 150, "style": "rise", "slot": "low", "sub": "FIGO'S ACCOUNT", "t0": 41.41, "t1": 42.85, "id": "k13", "space": "shot", "sc": 7},
-{"type": "lt", "name": "JOAN GASPART", "sub": "FC BARCELONA PRESIDENT", "t0": 43.27, "t1": 45.91, "id": "lt14", "space": "shot", "sc": 8},
+{"type": "lt", "name": "JOAN GASPART", "sub": "FC BARCELONA PRESIDENT", "y": 0.6, "t0": 42.85, "t1": 45.91, "id": "lt14", "space": "shot", "sc": 8},
 {"type": "k", "text": "“TRAITOR”", "size": 170, "style": "stamp", "slot": "top", "t0": 45.09, "t1": 45.91, "id": "k15", "space": "shot", "sc": 8},
 {"type": "k", "text": "IN THEIR EYES:\n“*BETRAYAL*”", "size": 150, "style": "stamp", "slot": "mid", "t0": 47.09, "t1": 47.93, "id": "k16", "space": "shot", "sc": 9},
 {"type": "k", "text": "CAMP NOU\n*OCTOBER 2000*", "size": 130, "style": "stamp", "slot": "top", "t0": 48.03, "t1": 51.05, "id": "k17", "space": "shot", "sc": 10},
