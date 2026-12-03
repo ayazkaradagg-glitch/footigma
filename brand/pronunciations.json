@@ -1,4 +1,6 @@
 {
   "_doc": "TTS'e giden metinde kelime -> okunuş eşlemesi (yalnızca seslendirmeye uygulanır; altyazı ve script.txt değişmez). Yalnız yanlış okunduğu duyulan isimler eklenir.",
-  "map": {}
+  "map": {
+    "Veiga": "Vay-ga"
+  }
 }

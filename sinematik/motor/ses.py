@@ -16,6 +16,7 @@ except Exception as e:
     print('UYARI: profil/müzik ayarı okunamadı, varsayılan:', e); P, MUS = {}, {}
 LEGACY = not E.get('look')
 M = dict(step=3.2, drone=.16, piano=.09, sfx=.4, transpose=0, crowd=0); M.update(MUS)
+M.update({k: v for k, v in (P.get('music_mix') or {}).items() if k in M})   # v1.4.1: production.json overrides.music_mix (ör. suspense + temsili kalabalık)
 if LEGACY: M.update(drone=.16, piano=.09, sfx=.4)   # v1.1 ile aynı karışım
 SR = 44100; DUR = round(E['end'] * 30) / 30; N = int(DUR * SR); t = np.arange(N) / SR; rng = np.random.default_rng(7)
 ratio = 2 ** (M['transpose'] / 12)
