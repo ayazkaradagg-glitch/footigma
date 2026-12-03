@@ -26,3 +26,21 @@
 | 14 | Kapanış repliği | parallax → type (siyah-beyaz) | THE FIRST / A SYMBOL |
 
 **Grafikler:** `G('icons')` (vaat: x + takvim; ön anlaşma: document + ILLUSTRATION; dönüş: x NO CORNERS), `G('transfer')` Barcelona → Real Madrid, `N` 5 ve 10 BILLION (pesetas). Seçim oy sayıları doğrulandı ama süre için seslendirmeden çıkarıldığından ekranda da yok.
+
+## Düzeltme turu 2 (senaryo ve ses değişmedi)
+| # | Sahne | Yeni kompozisyon | Neden |
+|---|---|---|---|
+| 2 | Barcelona | pan, 2 görsel | her cümlede ekranda bilgi: isim → 2 LEAGUE TITLES → CAMP NOU'S IDOL |
+| 3 | Seçim | parallax (Sanz, Mayıs 2000) | 24 Temmuz kırpımı `perez` kaldırıldı; 2000 kampanya fotoğrafı bulunamadı |
+| 4 | Vaat | pan (Bernabéu) | Pérez adı tipografik kartta; semboller fotoğrafla çakışmaz |
+| 5 | Ön anlaşma | **type, fotoğrafsız hareketli grafik** `G('pact')` | koyu zemin + ince altın çizgiler, belge + imza, VEIGA · PÉREZ, PÉREZ WINS + FIGO STAYS → PENALTY, 5,000,000,000 PESETAS, ILLUSTRATION; art arda 4 Figo fotoğrafı sorunu çözüldü |
+| 6 | Soru | split STAY/LEAVE | önceki sahnelerde kullanılmamış iki fotoğraf |
+| 7a | 16 Temmuz | type, kısa kart | seçim tarihi 24 Temmuz fotoğrafının üstüne yazılmıyor |
+| 7b | Bonservis + tanıtım (anahtar) | full | "Eight days later" ile 24 Temmuz fotoğrafları; WORLD RECORD başlığı yerine sayaç alt yazısı |
+| 10 | Taraftar | pan, gerçek arşiv fotoğrafı (poster yakma, 2000) | görselsiz kart yerine |
+| 11 | Ekim 2000 (anahtar) | parallax | saha → "JUDAS" pankartı tam "Banners called him Judas" anında; “JUDAS” büyük başlığı kaldırıldı |
+| 12 | CLIMAX 2002 (görsel zirve) | full, 3 gerçek fotoğraf, 2,6 sn sert kesmeler, flaş geçiş, rays + letterbox, kalabalık + müzik doruğu | 23 NOVEMBER 2002 → A PIG'S HEAD (sözle) → MATCH HALTED |
+| 13-14 | Galácticos | split → pan (Figo + Zidane + Ronaldo, 2002-03) | Beckham'lı 2003-04 karesi çıkarıldı; ekranda yalnız görünen üç isim |
+| 15-16 | Kapanış | parallax → pan | GALÁCTICO #1 / THE OTHER SIDE ("FIGO PESETERO" posteri); barca_love tekrarı kaldırıldı |
+
+Motor eki (geriye uyumlu): `shots.js` → `gPact` + `GKIND.pact`; `derle.py` → `GKINDS` 'pact', ipucu zamanlaması (`cues`), "5 billion" = 5,000,000,000 sayı denetimi. Mevcut grafiklerin davranışı değişmedi.

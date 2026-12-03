@@ -504,8 +504,26 @@ function spotlightFx(ctx, t, sc, S, u) {
     [[x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([x, y, sx, sy]) => { ctx.beginPath(); ctx.moveTo(x + sx * L, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * L); ctx.stroke(); }); }
   ctx.restore();
 }
-const GKIND = { table: gTable, streak: gStreak, final: gFinal, icons: gIcons, score: gScore, clock: gClock, versus: gVersus, stats: gStats, career: gCareer, timeline: gCareer, trophy: gTrophy, player: gPlayer, tactic: gTactic, transfer: gTransfer };
-const GBOX = { score: [-.065, .085], clock: [-.15, .19], versus: [-.16, .16], stats: [-.2, .2], career: [-.1, .1], timeline: [-.1, .1], trophy: [-.21, .2], player: [-.13, .13], tactic: [-.24, .23], transfer: [-.2, .14], table: [-.23, .2], streak: [-.13, .15], final: [-.21, .21], icons: [-.2, .2] };
+// v1.4.1 ek: ön anlaşma / koşul akışı (fotoğrafsız hareketli grafik). G('pact', at, head=, parties=, conds=[a, b], result=, label='ILLUSTRATION', cues=[[kelime], ...])
+// belge (okunacak madde metni yok, yalnız gri satırlar) + imza çizgisi → koşul kutuları (a + b) → ok → sonuç. rowT: derle.py cues'ları söylendiği ana bağlar.
+function gPact(ctx, o, t) {
+  const W = FORMAT.w, y = slotY(o, 'mid'), a = lifeA(o, t); if (a <= 0) return; const RT = o.rowT || [o.t0 + .2, o.t0 + .9, o.t0 + 1.5, o.t0 + 2.1], G_ = ACC(), C = o.conds || [], ip = t - o.t0;
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const sw = easeOut(clamp(ip / .9)); ctx.strokeStyle = hexA(G_, .55); ctx.lineWidth = 2; [y - 415, y + 335].forEach((yy, i) => { const g0 = i ? W * .17 : 0; ctx.beginPath(); ctx.moveTo(W / 2 - W * .44 * sw, yy); ctx.lineTo(W / 2 - Math.min(g0, W * .44 * sw), yy); ctx.moveTo(W / 2 + Math.min(g0, W * .44 * sw), yy); ctx.lineTo(W / 2 + W * .44 * sw, yy); ctx.stroke(); });   // alt çizgide sonuç yazısı için boşluk
+  ctx.strokeStyle = hexA(G_, .35); [[W * .06, y - 415, 1], [W * .94, y - 415, -1]].forEach(([x, yy, d]) => { ctx.beginPath(); ctx.moveTo(x, yy + 60 * sw); ctx.lineTo(x, yy); ctx.stroke(); });
+  if (o.head) { ctx.globalAlpha = a * clamp(ip / .4); ctx.font = `600 38px ${MONO}`; ctx.letterSpacing = '7px'; ctx.fillStyle = G_; ctx.fillText(String(o.head).toUpperCase(), W / 2, y - 372); ctx.letterSpacing = '0px'; ctx.globalAlpha = a; }
+  const dp = backOut(clamp((t - RT[0] + .35) / .45)); if (dp > 0) { ctx.save(); ctx.translate(W / 2, y - 140); ctx.rotate(-.035); ctx.scale(dp, dp); ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 30; ICON(ctx, 'document', 360, G_, clamp((t - RT[0]) / 1.1)); ctx.restore();
+    if (o.label) { ctx.font = `600 22px ${MONO}`; ctx.letterSpacing = '4px'; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.textAlign = 'left'; ctx.fillText(String(o.label).toUpperCase(), W / 2 + 150, y + 22); ctx.textAlign = 'center'; ctx.letterSpacing = '0px'; }
+    if (o.parties) { ctx.globalAlpha = a * clamp((t - RT[0]) / .5); ctx.font = `600 34px ${MONO}`; ctx.letterSpacing = '3px'; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(o.parties.map(x => String(x).toUpperCase()).join('  ·  '), W / 2, y + 70); ctx.letterSpacing = '0px'; ctx.globalAlpha = a; } }
+  const pw = W * .37, ph = 100, py = y + 175; C.slice(0, 2).forEach((c, i) => { const at = RT[1 + i] != null ? RT[1 + i] : o.t0 + 1 + i * .6, p = backOut(clamp((t - at) / .35)); if (p <= 0) return; const cx = W / 2 + (i ? 1 : -1) * W * .215;
+    ctx.save(); ctx.translate(cx, py); ctx.scale(p, p); ctx.fillStyle = 'rgba(10,8,12,.85)'; rrect(ctx, -pw / 2, -ph / 2, pw, ph, 16); ctx.fill(); ctx.strokeStyle = G_; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = '#fff'; fitFont(ctx, String(c).toUpperCase(), 700, 54, COND, pw * .86); ctx.fillText(String(c).toUpperCase(), 0, 3); ctx.restore(); });
+  if (C.length > 1 && t >= RT[2]) { ctx.globalAlpha = a * clamp((t - RT[2]) / .3); ctx.font = `700 64px ${COND}`; ctx.fillStyle = G_; ctx.fillText('+', W / 2, py); ctx.globalAlpha = a; }
+  const rt = RT[3] != null ? RT[3] : o.t0 + 2.2, ru = easeOut(clamp((t - rt + .25) / .4)); if (o.result && ru > 0) { ctx.strokeStyle = G_; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(W / 2, py + ph / 2 + 8); ctx.lineTo(W / 2, py + ph / 2 + 8 + 44 * ru); ctx.stroke(); if (ru >= 1) { ctx.fillStyle = G_; ctx.beginPath(); ctx.moveTo(W / 2 - 16, py + ph / 2 + 50); ctx.lineTo(W / 2 + 16, py + ph / 2 + 50); ctx.lineTo(W / 2, py + ph / 2 + 70); ctx.fill(); }
+    const rp = clamp((t - rt) / .3); if (rp > 0) { ctx.globalAlpha = a * rp; ctx.font = `600 40px ${MONO}`; ctx.letterSpacing = '10px'; ctx.fillStyle = G_; ctx.fillText(String(o.result).toUpperCase(), W / 2, py + ph / 2 + 105); ctx.letterSpacing = '0px'; } }
+  ctx.restore();
+}
+const GKIND = { table: gTable, streak: gStreak, final: gFinal, icons: gIcons, score: gScore, clock: gClock, versus: gVersus, stats: gStats, career: gCareer, timeline: gCareer, trophy: gTrophy, player: gPlayer, tactic: gTactic, transfer: gTransfer, pact: gPact };
+const GBOX = { score: [-.065, .085], clock: [-.15, .19], versus: [-.16, .16], stats: [-.2, .2], career: [-.1, .1], timeline: [-.1, .1], trophy: [-.21, .2], player: [-.13, .13], tactic: [-.24, .23], transfer: [-.2, .14], table: [-.23, .2], streak: [-.13, .15], final: [-.21, .21], icons: [-.2, .2], pact: [-.22, .18] };
 const SDRAW = { k: kText, num: nText, lt: lowerThird, g: (ctx, o, t, sc) => { const b = GBOX[o.kind] || [-.15, .15], y = slotY(o, o.kind === 'score' ? 'score' : 'mid'); if (lifeA(o, t) > 0) occ(FORMAT.w * .05, y + b[0] * FORMAT.h, FORMAT.w * .95, y + b[1] * FORMAT.h);
   (GKIND[o.kind] || (() => WARN.add('bilinmeyen grafik: ' + o.kind)))(ctx, o, t, sc); } };
 

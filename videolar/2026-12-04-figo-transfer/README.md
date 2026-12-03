@@ -1,4 +1,4 @@
-# Luis Figo – The Transfer That Shocked Football (FOOTIGMA, v1.4 deneme — planlanmadı / yayınlanmadı)
+# Luis Figo – The €60 Million Betrayal (FOOTIGMA, v1.4 deneme — düzeltme turu 2; planlanmadı / yayınlanmadı)
 
 Seri: **rivalries** (anlatıcı commentator). Müzik override: `suspense` + `music_mix` (temsili kalabalık 0.45, alçak davul) + `music_curve` (gerilim giderek yükselir, Camp Nou bölümünde yoğunlaşır, 2002 climax'ında kontrollü doruk, finalde iner). Süre ≈ 74,6 sn, 1080x1920, 30 fps.
 Kanca: "Luis Figo was Barcelona's hero." — ekranda Barcelona / Real Madrid split + `THE €60 MILLION “BETRAYAL”`.
@@ -25,55 +25,73 @@ Kanca: "Luis Figo was Barcelona's hero." — ekranda Barcelona / Real Madrid spl
 - **Florentino Pérez:** vaadi kamuoyuna kampanyada açıkladı (kaynaklar yukarıda).
 
 ## Rivayet / algı olarak verilenler
-- "Betrayal", "traitor", "Judas": anlatıcının hükmü değil — "Barcelona fans called it betrayal", "Gaspart later called him a traitor", "Banners called him Judas", "For Barcelona fans, a symbol of betrayal". Ekranda tırnak içinde (`“BETRAYAL”`, `“TRAITOR”`, `“JUDAS”`) ve `IN THEIR EYES`.
+- "Betrayal", "traitor", "Judas": anlatıcının hükmü değil — "Barcelona fans called it betrayal", "Gaspart later called him a traitor", "Banners called him Judas", "For Barcelona fans, a symbol of betrayal". Ekranda yalnız kancada `“BETRAYAL”` (tırnak içinde) ve taraftar sahnesinde `IN THEIR EYES: “BETRAYAL”`; "traitor" ve "Judas" düzeltme turunda büyük başlık olarak kaldırıldı (Gaspart sahnesinde yalnız isim bandı; "JUDAS" yalnız gerçek pankart fotoğrafında görünür).
 - Ön anlaşma ve 5 milyar peseta ceza: "reportedly". Gaspart'ın 500 milyon peseta versiyonu gibi farklı rakamlar var; en yaygın rakam kullanıldı.
 - Kullanılmayanlar: Pérez'in oy yüzdesi (kaynaklarda %49,7 ile %55 arasında farklı), maçın durdurulma süresi (12-16 dk), "kaptanlık" (iki kaynakla doğrulanamadı; fotoğraflarda pazubent görünüyor ama söylenmedi), uydurma manşet/alıntı/diyalog.
-- Ön anlaşma sahnesindeki belge kodla çizilmiş semboldür, "ILLUSTRATION" etiketlidir, okunabilir madde metni yoktur. "THE FIGO PROMISE" kartı kodla çizilmiştir; gerçek belge gibi sunulmaz.
+- Ön anlaşma sahnesi fotoğrafsız hareketli grafiktir (`G('pact')`): kodla çizilmiş belge sembolü (yalnız gri satırlar, okunabilir madde metni yok) + imza çizgisi, "PRE-AGREEMENT · REPORTEDLY" başlığı, küçük "ILLUSTRATION" etiketi, koşul akışı PÉREZ WINS + FIGO STAYS → PENALTY ve 5,000,000,000 PESETAS sayacı. Taraflar (JOSÉ VEIGA · FLORENTINO PÉREZ) Goal ("contract reportedly dated July 1 and signed by Figo's agent Jose Veiga"), Bleacher Report ve ESPN Deportes anlatımına dayanır; gerçek belge gibi sunulmaz.
 
-## Beat tablosu
+## Tarih doğrulama tablosu (düzeltme turu)
+| Olay | Kullanılan tarih | Kaynaklar | Not |
+|---|---|---|---|
+| Real Madrid başkanlık seçimi (Pérez kazandı) | **16 Temmuz 2000** | [Real Madrid resmî](https://www.realmadrid.com/en-US/news/club/latest-news/hoy-se-cumplen-25-anos-de-la-llegada-de-florentino-perez-a-la-presidencia-del-real-madrid-16-07-2025); [Observador](https://observador.pt/2020/07/16/recordes-titulos-europeus-galacticos-e-o-melhor-estadio-do-mundo-a-caminho-o-real-de-florentino-perez-20-anos-depois/); A Bola (2024); [Bleacher Report](https://bleacherreport.com/articles/2496426-luis-figo-to-real-madrid-the-transfer-that-launched-the-galacticos-era) | Tutarlı |
+| Serbest kalma bedelinin yatırılması / resmî transfer | **24 Temmuz 2000** ("Eight days later" doğru, senaryo değişmedi) | [RTÉ, 24.07.2000](https://www.rte.ie/sport/soccer/2000/0724/150480-soccer4); Observador (aynı gün Lig'e faks); [Sports Mole "on this day 24 July"](https://www.sportsmole.co.uk/football/real-madrid/on-this-day/feature/on-this-day-luis-figo-joins-real-madrid-from-barcelona-in-world-record-transfer_407713.html); A Bola (2024) | Farklılık: A Bola'nın 2025 yazısı 25 Temmuz ve çekin La Liga merkezine teslimini yazıyor; Bleacher Report ödemeyi İspanya Federasyonu'na bağlıyor. Çoğunluk 24 Temmuz → korundu, ekranda gün yazılmadı. |
+| Figo'nun Di Stéfano ile tanıtımı | **24 Temmuz 2000**, aynı gün (Bernabéu kupa salonu) | A Bola (2024: "Estávamos a 24 de julho de 2000 quando Luís Figo foi apresentado"); RTÉ 24.07.2000; Irish Times | `pres_distefano`/`pres_shirt` IMGINFO 24 Temmuz 2000; artık "On 16 July, Pérez won" cümlesinde gösterilmiyor, "Eight days later" ile başlıyor |
+| Pérez'in Figo vaadini kamuoyuna açıklaması | 11 Temmuz 2000 civarı (kampanya) | BBC Mundo (arama özeti); ESPN; SI | Videoda gün söylenmiyor ("In July 2000") |
+| İlk Camp Nou dönüşü | 21 Ekim 2000 | FourFourTwo; Trivela; ESPN Deportes; Fanpage.it | (FourFourTwo'nun bir yazısında 2001 hatası var; çoğunluk 2000) |
+| Domuz kafası olayı | 23 Kasım 2002 | Sky Sports; FourFourTwo; ESPN Deportes 2002; WorldSoccerTalk | Durdurma süresi kaynaklarda 12-16 dk → ekranda süre yok |
+
+## Beat tablosu (düzeltme turu 2)
 | Sn | Anlatım | Ekrandaki kahraman | Ekrandaki yazı |
 |---|---|---|---|
-| 0-7 | Barcelona's hero… joined their greatest enemy, for 60 million euros | split: Barça 1999-2000 / Real Madrid 2000-01 | THE €60 MILLION “BETRAYAL” |
-| 7-11 | two league titles, fans adored him | 1997 Kupa Galipleri sevinci → pazubentli Figo (pan) | LUÍS FIGO · FC BARCELONA |
-| 11-14 | July 2000, election | split: Sanz (Mayıs 2000) / Pérez (Temmuz 2000) | REAL MADRID ELECTION |
-| 14-19 | Pérez promised… season tickets | kodla çizilmiş kart | THE FIGO PROMISE · semboller |
-| 19.5-27.4 | Veiga, reportedly, pre-agreement, 5 billion pesetas | Barça fotoğrafları (parallax) | PRE-AGREEMENT (ILLUSTRATION) · 5 BILLION PESETAS · REPORTED PENALTY |
-| 27.4-31 | Would you stay, and pay? Or become the enemy? | split STAY / LEAVE (glitch geçiş) | STAY & PAY OR LEAVE? |
-| 31-39.6 | Pérez won… 10 billion pesetas, world record (anahtar) | 24 Temmuz 2000 tanıtımı (Di Stéfano) → FIGO forması | PÉREZ WINS · Barcelona → Real Madrid · 10 BILLION PESETAS · WORLD RECORD |
+| 0-7 | Barcelona's hero… greatest enemy, 60 million euros | split: Barça 1999-2000 / Real Madrid 2000-01 | THE €60 MILLION “BETRAYAL” (korundu) |
+| 7-11 | two league titles, fans adored him | 1997 Kupa Galipleri sevinci → pazubentli Figo (pan) | LUÍS FIGO · 2 LEAGUE TITLES · CAMP NOU'S IDOL |
+| 11-14 | July 2000, election | Lorenzo Sanz (Mayıs 2000), parallax | MADRID VOTES · LORENZO SANZ (PRESIDENT · SEEKING RE-ELECTION) |
+| 14-19.5 | Pérez promised… season tickets | Santiago Bernabéu (üyelerin stadı), pan | THE FIGO PROMISE (FLORENTINO PÉREZ · CANDIDATE) · NO FIGO? / SEASON TICKETS PAID BY PÉREZ |
+| 19.5-27.4 | Veiga, reportedly, pre-agreement, 5 billion pesetas | **fotoğrafsız hareketli grafik** (koyu zemin, ince altın çizgiler) | PRE-AGREEMENT · REPORTEDLY · belge + imza · VEIGA · PÉREZ · PÉREZ WINS + FIGO STAYS → PENALTY · 5,000,000,000 PESETAS · ILLUSTRATION |
+| 27.4-31.1 | Would you stay, and pay? Or become the enemy? | split STAY / LEAVE (glitch geçiş) | STAY & PAY OR LEAVE? |
+| 31.1-33.2 | On 16 July, Pérez won | fotoğrafsız kısa kart | 16 JULY · REAL MADRID ELECTION · ✓ PÉREZ NEW PRESIDENT |
+| 33.2-39.6 | Eight days later… 10 billion pesetas, world record (anahtar) | 24 Temmuz 2000 tanıtımı (Di Stéfano) → FIGO forması | Barcelona → Real Madrid · 10,000,000,000 PESETAS · WORLD-RECORD FEE |
 | 39.6-42.9 | Figo later said… | Barça dönemi (pan) | NOT VALUED · FIGO'S ACCOUNT |
-| 42.9-46 | Gaspart later called him a traitor | Gaspart, 2000 kampanyası | “TRAITOR” |
-| 46-48 | Barcelona fans called it betrayal | görselsiz bordo kart | IN THEIR EYES: “BETRAYAL” |
-| 48-54.4 | October 2000 return, Judas, no corners (anahtar) | Camp Nou'da Figo + "pesetero" anti-posteri, karanlık | CAMP NOU OCTOBER 2000 · “JUDAS” · NO CORNERS |
-| 54.4-62 | 23 November 2002… pig's head… halted (CLIMAX) | korner bayrağı geniş plan → güvenlik görevlileri | 23 NOVEMBER 2002 · MATCH HALTED |
-| 62-65.6 | Zidane and Ronaldo followed; Galácticos | split Zidane 2001 / Ronaldo 2002 → Galácticos 2003-04 | THE GALÁCTICOS |
-| 65.6-70.8 | For Madrid… for Barcelona fans… | Ballon d'Or Aralık 2000 → siyah-beyaz Barça portresi | THE FIRST · A SYMBOL |
-| 70.8-74.6 | Every legend hides a story. Traitor, or just business? | kapanış kartı | slogan + soru + COMMENT BELOW |
+| 42.9-46 | Gaspart later called him a traitor | Gaspart, 2000 kampanyası | JOAN GASPART · FC BARCELONA PRESIDENT |
+| 46-48 | Barcelona fans called it betrayal | Camp Nou'da Figo posteri yakan taraftarlar (2000) | IN THEIR EYES: “BETRAYAL” |
+| 48-54.5 | October 2000 return, Judas, no corners (anahtar) | Camp Nou'da Figo → "JUDAS" pankartı önünde ısınma | CAMP NOU RETURN · ✕ CORNERS NONE TAKEN |
+| 54.5-62.1 | 23 November 2002… pig's head… halted (CLIMAX, görsel zirve) | 3 gerçek fotoğraf, sert kesme: korner + nesneler (geniş) → çevik kuvvet, Figo korner için topu taşıyor → güvenlik/maç durdu | 23 NOVEMBER 2002 · A PIG'S HEAD (sözle aynı anda) · MATCH HALTED |
+| 62.1-63.9 | Zidane and Ronaldo followed | split Zidane (Tem 2001) / Ronaldo (Ara 2002) | ZIDANE · RONALDO etiketleri |
+| 63.9-65.8 | The Galácticos were born | Figo + Zidane + Ronaldo aynı karede (2002-03) | FIGO · ZIDANE · RONALDO |
+| 65.8-67.9 | For Madrid, the first Galáctico | Ballon d'Or, Aralık 2000 | GALÁCTICO #1 |
+| 67.9-70.8 | For Barcelona fans, a symbol of betrayal | "FIGO PESETERO" anti-posteri, Ekim 2000 | THE OTHER SIDE |
+| 70.8-74.6 | Every legend hides a story. Traitor, or just business? | kapanış kartı | slogan + soru + COMMENT BELOW (korundu) |
 
 ## Görsel kaynakları
-Wikimedia Commons bu oturumda indirmeleri **429 Too Many Requests** ile engelledi (1 görsel indi, kullanılmadı). Bütün görseller **Yandex** aramasıyla bulundu; lisansları belirsizdir (editoryal yayın görselleri). Filigranlı/ajans künyeli, TV karesi, Pinterest ve yapay zekâ görseli kullanılmadı. Domuz kafasının yakın planı kullanılmadı (geniş plan).
+Wikimedia Commons bu oturumda da indirmeleri **429 Too Many Requests** ile engelledi (her iki turda). Bütün görseller **Yandex** aramasıyla bulundu; lisansları belirsizdir (editoryal yayın görselleri). Görünür filigranlı/ajans künyeli kare, TV yayını karesi, YouTube küçük resmi, Pinterest ve yapay zekâ görseli kullanılmadı. Domuz kafasının yakın planı kullanılmadı (yalnız geniş planda, korner bayrağı çevresindeki nesnelerin arasında).
 | Anahtar | İçerik (IMGINFO) | Kaynak |
 |---|---|---|
-| hook_barca | Figo, Barcelona yüzüncü yıl forması, 1999-2000 | Yandex – https://metro.co.uk/wp-content/uploads/2016/09/52930570.jpg |
+| hook_barca | Figo, Barcelona yüzüncü yıl forması (Nike, 1899-1999), 1999-2000 | Yandex – https://metro.co.uk/wp-content/uploads/2016/09/52930570.jpg |
 | hook_madrid | Figo, Real Madrid Teka forması, 2000-01 | Yandex – https://photobooth.cdn.sports.ru/preset/post/f/82/6b3b539474536bf04734341dfb6f8.jpeg |
-| barca_cwc | Couto, Ronaldo, Baía, Figo — Kupa Galipleri Kupası, Rotterdam, 14 Mayıs 1997 | Yandex – https://library.sportingnews.com/2021-08/fernando-couto-ronaldo-nazario-vitor-baia-luis-figo-barcelona-cup-winners-cup-1997_16ujfvo8duik41lvi39wrvaxj2.jpg |
-| barca_love | Figo pazubentli, yüzüncü yıl forması, 1999-2000 | Yandex – https://imgresizer.eurosport.com/unsafe/1200x0/filters:format(jpeg)/origin-imgresizer.eurosport.com/2014/02/14/1184271-24770243-2560-1440.jpg |
+| barca_cwc | Couto, Ronaldo, Baía, Figo — Kupa Galipleri Kupası, Rotterdam, 14 Mayıs 1997 (Kappa) | Yandex – https://library.sportingnews.com/2021-08/fernando-couto-ronaldo-nazario-vitor-baia-luis-figo-barcelona-cup-winners-cup-1997_16ujfvo8duik41lvi39wrvaxj2.jpg |
+| barca_love | Figo pazubentli, yüzüncü yıl forması, 1999-2000 (artık tek kullanım: sahne 2) | Yandex – https://imgresizer.eurosport.com/unsafe/1200x0/filters:format(jpeg)/origin-imgresizer.eurosport.com/2014/02/14/1184271-24770243-2560-1440.jpg |
 | sanz | Lorenzo Sanz, Şampiyonlar Ligi kupası, Mayıs 2000 | Yandex – https://img.huffingtonpost.com/asset/5e769ad823000004220c67d0.jpeg |
-| perez | Florentino Pérez, Figo tanıtımı, 24 Temmuz 2000 (fotoğrafın sol kırpımı) | Yandex – https://i2-prod.irishmirror.ie/incoming/article4312768.ece/ALTERNATES/s1227b/0_Portuguese-player-Luis-Figo-holds-the-Real-Madrid-shirt.jpg |
-| pres_distefano | Figo + Alfredo Di Stéfano, FIGO 10 forması, Temmuz 2000 | Yandex – https://photobooth.cdn.sports.ru/preset/message/7/77/b739ea2e9429cb427c814457c6b90.jpeg |
-| pres_shirt | Figo FIGO formasıyla, tanıtım, Temmuz 2000 | Yandex – https://backoffice.soccerbible.com/media/139422/figo-1-min.jpg |
-| stay_barca | Figo, Barcelona Kappa forması, 1995-97 | Yandex – https://platform.barcablaugranes.com/wp-content/uploads/sites/21/chorus/uploads/chorus_asset/file/8963883/1254342.jpg |
-| barca_stayed | Figo, yüzüncü yıl forması, 1999-2000 | Yandex – https://i2-prod.mirror.co.uk/article5827136.ece/ALTERNATES/s1200e/Luis-Figo.jpg |
-| barca_action | Figo, Barcelona Nike forması, Camp Nou, 1998-2000 | Yandex – https://media.cnn.com/api/v1/images/stellar/prod/200717094528-luis-figo-barcelona.jpg |
-| leave_madrid | Figo, Real Madrid Teka forması, 2000-01 | Yandex – https://photobooth.cdn.sports.ru/preset/post/f/4a/c18f3d5d242ef9802636a94b60c5c.jpeg |
-| symbol | Figo, Barcelona Nike forması, Camp Nou, 1998-2000 | Yandex – https://thesefootballtimes.co/wp-content/uploads/2017/02/figo.jpg |
-| gaspart | Joan Gaspart, "Passió pel Barça" kampanya sahnesi, 2000 | Yandex – https://photobooth.cdn.sports.ru/preset/post/0/66/a09e9ad5048a8b2a9c71c4ac1d829.jpeg |
-| return_pitch | Figo, Real Madrid 2000-01 forması, Camp Nou, sahada atılan nesneler, 21 Ekim 2000 | Yandex – https://photobooth.cdn.sports.ru/preset/wysiwyg/4/d8/6675da84544609c279f42538e8a68.jpeg |
-| return_poster | Taraftar Sport gazetesinin "FIGO PESETERO" anti-posteriyle, Camp Nou, Ekim 2000 | Yandex – https://static01.nyt.com/athletic/uploads/wp/2022/08/27070715/Barcelona-Figo-Real-Madrid-scaled-e1661598464168-1536x806.jpg (The Athletic) |
-| corner_objects | Figo korner bayrağında, atılan nesneler, 23 Kasım 2002 (geniş plan) | Yandex – https://static.independent.co.uk/s3fs-public/thumbnails/image/2017/12/22/14/figo-pig.jpg |
-| corner_security | Figo ve güvenlik görevlileri, maç durduğunda, 23 Kasım 2002 | Yandex – https://media.cnn.com/api/v1/images/stellar/prod/200717094645-luis-figo-real-madrid-v-barcelona.jpg |
+| **bernabeu** (yeni) | Santiago Bernabéu, havadan, eski çatı (tarihsiz; yalnız mekân) — Pérez'in sezon kartı vaadinin konusu olan üyelerin stadı | Yandex – https://photobooth.cdn.sports.ru/preset/share/2/f3/49bca105a44a687547e42947201fa.jpeg |
+| barca_action | Figo, Barcelona Nike forması, Camp Nou, 1998-2000 (STAY) | Yandex – https://media.cnn.com/api/v1/images/stellar/prod/200717094528-luis-figo-barcelona.jpg |
+| leave_madrid | Figo, Real Madrid Teka forması, 2000-01 (LEAVE) | Yandex – https://photobooth.cdn.sports.ru/preset/post/f/4a/c18f3d5d242ef9802636a94b60c5c.jpeg |
+| pres_distefano | Figo + Alfredo Di Stéfano, FIGO 10 forması, 24 Temmuz 2000 | Yandex – https://photobooth.cdn.sports.ru/preset/message/7/77/b739ea2e9429cb427c814457c6b90.jpeg |
+| pres_shirt | Figo FIGO formasıyla, tanıtım, 24 Temmuz 2000 | Yandex – https://backoffice.soccerbible.com/media/139422/figo-1-min.jpg |
+| symbol | Figo, Barcelona Nike forması, Camp Nou, 1998-2000 ("Figo later said…") | Yandex – https://thesefootballtimes.co/wp-content/uploads/2017/02/figo.jpg |
+| gaspart | Joan Gaspart, "Passió pel Barça" kampanya sahnesi, Temmuz 2000 | Yandex – https://photobooth.cdn.sports.ru/preset/post/0/66/a09e9ad5048a8b2a9c71c4ac1d829.jpeg |
+| **fans_burn** (yeni) | Barcelona taraftarları Camp Nou'da Figo posteri yakıyor, 2000 (transfer sonrası). Getty arşiv karesi (görünür filigran yok); yayın: The Athletic; açıklama FourFourTwo'da: "Barcelona fans burn a poster of Luis Figo at Camp Nou after his move to Real Madrid in 2000" | Yandex – https://static01.nyt.com/athletic/uploads/wp/2025/02/05145534/GettyImages-51505693.jpg |
+| return_pitch | Figo, Real Madrid 2000-01 forması, Camp Nou, sahaya atılan nesneler, 21 Ekim 2000 | Yandex – https://photobooth.cdn.sports.ru/preset/wysiwyg/4/d8/6675da84544609c279f42538e8a68.jpeg |
+| **judas_banner** (yeni) | Figo Real Madrid antrenman üstüyle ısınırken arkasında "JUDAS" harfleri, Camp Nou (LG MONITORES panosu), Ekim 2000 dönüşü | Yandex – https://photobooth.cdn.sports.ru/preset/wysiwyg/0/b1/9dd05b2e5471ba104b2b3bf1f1e6c.jpeg |
+| corner_objects | CLIMAX 1 — Figo korner bayrağında, atılan bozuk para/şişe/nesneler (domuz kafası aralarında, geniş plan), 23 Kasım 2002 | Yandex – https://static.independent.co.uk/s3fs-public/thumbnails/image/2017/12/22/14/figo-pig.jpg (The Independent) |
+| **corner_police** (yeni) | CLIMAX 2 — Figo (Real Madrid 10, Siemens) korner için topu taşıyor, korner bayrağı yanında çevik kuvvet, çimde nesneler, 23 Kasım 2002 | Yandex – https://media.cnn.com/api/v1/images/stellar/prod/200717094612-luis-figo-real-madrid-2002.jpg (CNN) |
+| corner_security | CLIMAX 3 — Figo (10) güvenlik görevlileri ve yetkililerle, maç durduğunda, 23 Kasım 2002 | Yandex – https://media.cnn.com/api/v1/images/stellar/prod/200717094645-luis-figo-real-madrid-v-barcelona.jpg (CNN) |
 | zidane | Zidane tanıtımı (Pérez, Di Stéfano), Temmuz 2001 | Yandex – https://photobooth.cdn.sports.ru/preset/post/8/6c/863276b0946d3b4bf85fbf597fd37.jpeg |
 | ronaldo | Ronaldo, Ballon d'Or + FIFA ödülleri, Bernabéu, Aralık 2002 | Yandex – https://cdn.britannica.com/37/276637-050-88BAD704/Ronaldo-Wins-Golden-Ball-And-The-Best-Player-FIFA-In-Santiago-Bernabeu-Stadium-In-Madrid.jpg |
-| galacticos | Beckham, Figo, Ronaldo, Zidane, Raúl, 2003-04 | Yandex – https://photobooth.cdn.sports.ru/preset/post/7/6c/79abc077340aebe5e91074505dbfb.jpeg |
+| **galacticos3** (yeni) | Figo, Zidane ve Ronaldo yan yana, Siemens Mobile formaları, 2002-03 (Ronaldo Eylül 2002'de geldi; Beckham yok) | Yandex – https://photobooth.cdn.sports.ru/preset/post/3/b4/3dde2f3774020a702bfc2b1e3dc6d.jpeg |
 | ballon | Figo Ballon d'Or ile, Bernabéu, Aralık 2000 | Yandex – https://jetsetter.ua/wp-content/uploads/2020/12/Dtk5bTZWwAAkxLA.jpg |
+| return_poster | Taraftar Sport gazetesinin "FIGO PESETERO" anti-posteriyle, Camp Nou, Ekim 2000 (artık yalnız sahne 16'da, tek kullanım) | Yandex – https://static01.nyt.com/athletic/uploads/wp/2022/08/27070715/Barcelona-Figo-Real-Madrid-scaled-e1661598464168-1536x806.jpg (The Athletic) |
 
-Not: Kalite kontrolü sırasında `barca_love` kapanışta siyah-beyaz olarak bilinçli tekrar (`reuse=True`).
+**Düzeltme turunda çıkarılanlar:** `perez` (24 Temmuz 2000 tanıtım fotoğrafının sol kırpımı — seçim sahnesine uymuyordu ve `pres_distefano` ile aynı olayın karesiydi), `stay_barca` + `barca_stayed` (ön anlaşma sahnesi fotoğrafsız grafiğe dönüştü; art arda 4 Figo fotoğrafı azaldı), `galacticos` (Beckham'lı 2003-04 karesi), `barca_love` tekrar kullanımı (`reuse=True` kaldırıldı; kapanış sahnesinde Ekim 2000 anti-posteri).
+
+**Pérez'in Temmuz 2000 kampanya fotoğrafı:** Commons 429 verdi; Yandex'te 11 farklı İspanyolca/İngilizce sorguyla (elecciones 2000, campaña, rueda de prensa, noche electoral, urnas, Lorenzo Sanz, hemeroteca vb.) çıkan bütün Pérez fotoğrafları 2009 ve sonrasına aitti (2026 seçim afişleri, ACS genel kurulları, Ballon d'Or 2020'ler). 16 Temmuz 2000 veya öncesine ait doğrulanabilir bir fotoğraf bulunamadı; 2000 yılına ait tek doğrulanmış Pérez karesi 24 Temmuz tanıtımıdır (talimat gereği vaat ve seçim sahnesinde kullanılmadı). Bu yüzden vaat sahnesinde Pérez'in adı tipografik kartta ("FLORENTINO PÉREZ · CANDIDATE"), görsel olarak vaadin konusu (üyelerin stadı Bernabéu) gösterildi; seçim sahnesinde yalnız görevdeki başkan Sanz'ın Mayıs 2000 fotoğrafı.
+
+**Aynı kare/kırpım kontrolü:** her görsel videoda bir kez kullanılıyor (climax'ta 3 farklı fotoğraf; aynı fotoğrafın ikinci kırpımı yok). `k_corner_3` adayı `corner_security` ile aynı kare çıktığı için alınmadı; Marca'nın Airtel panolu korner karesi Ekim 2000'e ait olduğu için 2002 climax'ına konmadı (olaylar karıştırılmadı).

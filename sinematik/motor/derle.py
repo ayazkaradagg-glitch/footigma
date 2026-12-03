@@ -146,7 +146,7 @@ def N(at, frm, to, prefix='', suffix='', sub=None, dur=1.2, size=260, dec=0, slo
     if roll is None: roll = abs(to - frm) >= 20
     return dict(type='num', at=at, frm=frm, to=to, prefix=prefix, suffix=suffix, sub=sub, dur=dur, size=size, dec=dec, slot=slot, y=y, until=until, roll=roll, **k)
 def LT(at, name, sub=None, color=None, y=None, until=None, **k): return dict(type='lt', at=at, name=name, sub=sub, color=color, y=y, until=until, **k)
-GKINDS = ('score', 'clock', 'versus', 'stats', 'career', 'timeline', 'trophy', 'player', 'tactic', 'transfer', 'table', 'streak', 'final', 'icons')
+GKINDS = ('score', 'clock', 'versus', 'stats', 'career', 'timeline', 'trophy', 'player', 'tactic', 'transfer', 'table', 'streak', 'final', 'icons', 'pact')
 def G(kind, at, **p):
     if kind not in GKINDS: sys.exit(f'bilinmeyen grafik: {kind!r} (seçenekler: {", ".join(GKINDS)})')
     if 'focus' in p: p['fc'] = p.pop('focus')
@@ -371,6 +371,7 @@ def _nums_in(s):
     out = {int(x) for x in re.findall(r'\d+', str(s).replace(',', ''))}
     for w in re.findall(r'[a-z]+', str(s).lower()):
         if NUMW.get(w) is not None: out.add(NUMW[w])
+    for m in re.finditer(r'(\d+(?:\.\d+)?)\s+(billion|million)', str(s).lower().replace(',', '')): out.add(int(float(m.group(1)) * (10 ** 9 if m.group(2) == 'billion' else 10 ** 6)))   # v1.4.1: "5 billion" = 5,000,000,000
     return out
 def _said(t0, t1): return _nums_in(' '.join(w['w'] for w in A if t0 - .3 <= w['s'] <= t1 + .3))
 ALL_SAID = _said(-1, 1e9)
@@ -502,8 +503,8 @@ for si, sc in enumerate(SCENES):
             key = (o['type'] in ('k', 'num') and (o.get('slot'), o.get('y'))) or (o['type'] == 'lt' and ('lt',)) or (o['type'] == 'g' and ('g', o.get('slot'), o.get('y'))) or None
             if key in byslot and byslot[key]['t1'] > o['t0']: byslot[key]['t1'] = o['t0']   # aynı yuvadaki önceki öğe yerini bırakır
             byslot[key] = o; OBJ.append(o)
-        for o in [o for o in OBJ if o.get('_sc') == si and o['type'] == 'g' and o['kind'] in ('table', 'icons')]:   # v1.4: satırlar sırayla, söylendiği an
-            rows_ = o.get('rows') if o['kind'] == 'table' else o.get('items')
+        for o in [o for o in OBJ if o.get('_sc') == si and o['type'] == 'g' and o['kind'] in ('table', 'icons', 'pact')]:   # v1.4: satırlar sırayla, söylendiği an
+            rows_ = o.get('rows') if o['kind'] == 'table' else (o.get('cues') if o['kind'] == 'pact' else o.get('items'))
             if not rows_: continue
             avail = o['t1'] - o['t0'] - .5; step = min(.55, max(.22, avail / max(1, len(rows_)))); rt = []; last = o['t0'] + .1 - step
             for r_ in rows_:   # satır, yılı/adı söylendiği an gelir; söylenmiyorsa eşit aralıkla
