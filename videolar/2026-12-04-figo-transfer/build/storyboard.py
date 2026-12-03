@@ -49,8 +49,7 @@ SH('pan', 'At Barcelona, he won', img='barca_cwc', imgs=['barca_love'], move='ri
 ])
 # 3) Seçim: görevdeki başkan Sanz (Mayıs 2000). Pérez'in Temmuz 2000 kampanyasına ait doğrulanmış fotoğraf bulunamadı → 24 Temmuz karesi kullanılmaz
 SH('parallax', 'In July 2000, Real Madrid', img='sanz', move='in', focus=[.55, .3], grade=G_WHITE, colors=[MADRID_W, GOLD], items=[
-    K('In July 2000', 'MADRID\n*VOTES*', 130, style='stamp', slot='low'),
-    LT('Real Madrid held', 'LORENZO SANZ', sub='PRESIDENT · SEEKING RE-ELECTION', y=.69),
+    K('In July 2000', 'MADRID\n*VOTES*', 130, style='stamp', slot='low', sub='PRESIDENT LORENZO SANZ · SEEKING RE-ELECTION'),
 ])
 # 4) Vaat: Pérez adı tipografik kartta (fotoğrafı yok), görsel = vaadin konusu olan üyelerin stadı; semboller fotoğrafla çakışmaz (alt yuva)
 SH('pan', 'Florentino Pérez promised', img='bernabeu', move='left', focus=[.5, .5], grade=G_WHITE, items=[
@@ -62,7 +61,7 @@ SH('pan', 'Florentino Pérez promised', img='bernabeu', move='left', focus=[.5, 
 SH('type', 'His agent, José Veiga', bg=['#050407', '#1C150C'], fx='none', items=[
     G('pact', 'reportedly signed', head='PRE-AGREEMENT · REPORTEDLY', parties=['JOSÉ VEIGA', 'FLORENTINO PÉREZ'], conds=['PÉREZ WINS', 'FIGO STAYS'],
       result='PENALTY', label='ILLUSTRATION', cues=[['signed'], ['won'], ['stayed'], ['penalty']]),
-    N('5 billion', 0, 5000000000, sub='PESETAS · REPORTED', size=150, y=.655, color=GOLD, dur=1.0),
+    N('5 billion', 0, 5000000000, sub='PESETAS · REPORTED', size=150, y=.655, color=GOLD, roll=False),
 ])
 # 6) ~27 sn: izleyiciyi içine çeken soru — önceki sahnelerde kullanılmamış iki fotoğraf
 SH('split', 'Would you stay', img='barca_action', img2='leave_madrid', labels=['STAY', 'LEAVE'], colors=[BARCA_R, MADRID_W], focus=[.6, .4], focus2=[.55, .35],
@@ -85,7 +84,7 @@ SH('pan', 'Figo later said', img='symbol', move='left', focus=[.45, .5], grade=G
 ])
 # 9) Gaspart'ın sözü (atıf) — başlık tekrarı yok: yalnız isim bandı
 SH('parallax', "Barcelona's Joan Gaspart", img='gaspart', move='in', focus=[.5, .35], grade=G_BARCA, items=[
-    LT("Barcelona's Joan", 'JOAN GASPART', sub='FC BARCELONA PRESIDENT', y=.6),
+    LT("Barcelona's Joan", 'JOAN GASPART', sub='FC BARCELONA PRESIDENT', y=.56),
 ])
 # 10) Taraftar algısı — doğrulanmış arşiv fotoğrafı (Camp Nou'da Figo posteri yakılıyor, 2000)
 SH('pan', 'Barcelona fans called', img='fans_burn', move='right', focus=[.45, .45], grade=G_DARK, items=[
