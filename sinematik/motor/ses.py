@@ -81,7 +81,10 @@ for o in E['o']:
         for k in range(len(o['key'])): place(sfx, key(), o['keyT'] + k * o.get('keyDur', .8) / len(o['key']) + rng.random() * .01, .6)
     for f in ('circleT', 'tStrike', 'crossT'):
         if o.get(f) is not None: place(sfx, pen(.45), o[f], .5)
-    if o.get('stamp'): place(sfx, stamp(), o['stamp']['t'], .6)
+    if isinstance(o.get('stamp'), dict): place(sfx, stamp(), o['stamp']['t'], .6)
+    elif o.get('stamp') and o.get('kind') == 'ruling' and len(o.get('rowT') or []) > len(o.get('items') or []): place(sfx, stamp(), o['rowT'][len(o['items'])], .6)   # v1.4.4 G('ruling') damgası
+    if o.get('kind') == 'ruling':   # v1.4.4: ceza maddelerinde kontrollü vuruş (ilk madde hariç)
+        for rt_ in (o.get('rowT') or [])[1:len(o.get('items') or [])]: place(sfx, hit(), rt_, .45)
 for b in E['b']: place(sfx, boom(), b, .45)
 for g0, g1, pw in E['g']: place(sfx, shot() if os.environ.get('SHOT') else boom()[:int(1.5 * SR)], g0, .9 if os.environ.get('SHOT') else .4)
 crowd_bus = np.zeros(N)

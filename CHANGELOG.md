@@ -2,7 +2,7 @@
 
 ## v1.4.4 — 4 Aralık 2026: Suárez denemesi için disiplin kararı grafiği (geriye uyumlu)
 - `shots.js`: yeni `G('ruling', at, head=, date=, items=[...], stamp=, badge='ILLUSTRATION', cues=[[kelime], ...])` — temsilî karar kartı: başlık + tarih, okunacak madde metni olmayan gri satırlar, maddeler `rowT[i]`'de (söylendiği an) sırayla, damga `rowT[len(items)]`'te iner; sarsıntı/flaş yok. `GKIND`/`GBOX`'a eklendi.
-- `derle.py`: `GKINDS` ve ipucu zamanlaması listesine 'ruling'. Mevcut storyboard'ların çıktısı değişmez.
+- `derle.py`: `GKINDS` ve ipucu zamanlaması listesine 'ruling'. `ses.py`: `stamp` bir sözlük değilse eski yol atlanır; 'ruling' damgası ve madde vuruşları sentezlenir. Mevcut storyboard'ların çıktısı değişmez.
 
 ## v1.4.3 — 4 Aralık 2026: Eriksen düzeltme turu için motor ekleri (geriye uyumlu)
 - `derle.py`: `SH(..., cuts=[kelime...])` — `imgs` görselleri söylenen kelimede kesilir (kelimeye bağlı montaj); `foci={anahtar: [x, y]}` görsel başına odak; `card=1.13` parallax kartını büyütür. Verilmezse eski bölme mantığı aynen çalışır.
