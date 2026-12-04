@@ -7,7 +7,7 @@ GOLD, DK_R, DK_W = '#C9A66B', '#C8102E', '#F5F5F5'
 HIGHLIGHT = ['Eriksen', 'Kjær', 'Denmark', 'Finland', 'Inter', 'Brentford', 'Netherlands', 'Amsterdam', 'Manchester', 'United', 'Ajax', 'Tottenham', 'ICD']
 RUMOURS = []
 IMGINFO = {
-    'hook': 'Christian Eriksen in the Denmark Euro 2020 home shirt (hummel, RESPECT armband patch), Parken, Copenhagen, June 2021; his heart stopped in front of millions',
+    'hook': 'Christian Eriksen (Denmark 10, red Euro 2020 shirt printed Denmark v Finland) on the ball against Finland before his collapse, Parken, Copenhagen, 12 June 2021; his heart stopped in front of millions',
     'hook2': 'Christian Eriksen (Denmark 10, white away shirt) during Netherlands v Denmark, Johan Cruyff Arena, Amsterdam, 26 March 2022; less than a year later he was scoring for his country again',
     'ajax': 'Christian Eriksen celebrating for Ajax (Aegon shirt) in the Champions League v Manchester City, Amsterdam, October 2012; the playmaker of Ajax',
     'spurs': 'Christian Eriksen celebrating for Tottenham Hotspur (AIA shirt), West Ham v Tottenham, London Stadium, 23 September 2017; the playmaker of Tottenham',
@@ -42,8 +42,8 @@ MED = dict(badge=True, badgeSize=32)   # "MEDICAL ILLUSTRATION" rozeti: animasyo
 
 # ── AŞAMA 1: THE DAY FOOTBALL STOOD STILL ──
 # 1) Kanca: Danimarka formalı net portre + büyük tipografi (ilk kare); vaadin cevabı: Hollanda maçından kare (climax'ta kullanılmaz)
-SH('full', "Christian Eriksen's heart", img='hook', imgs=['hook2'], cuts=['scoring'], lead=0, move='in', kb=.035, focus=[.5, .38], grade=G_DARK, fx='none', items=[
-    K('Christian', 'THE DAY FOOTBALL\n*STOOD STILL*', 132, style='rise', slot='top', until='Less', shift=-.3),
+SH('full', "Christian Eriksen's heart", img='hook', imgs=['hook2'], cuts=['scoring'], lead=0, move='in', kb=.035, focus=[.42, .16], grade=G_DARK, fx='none', items=[
+    K('Christian', 'THE DAY FOOTBALL\n*STOOD STILL*', 132, style='rise', y=.56, until='Less', shift=-.3),
     K('scoring', 'BACK FOR\n*DENMARK*', 140, style='rise', slot='top'),
 ])
 # 2) Kariyer: her kulüp söylendiği an o kulübün gerçek fotoğrafı (Ajax → Tottenham → Inter), ikon yok
@@ -61,7 +61,7 @@ SH('pan', 'In the 43rd minute', img='parken_empty', move='left', kb=.015, focus=
     G('ekg', '43rd', mode='stop', cues=[['collapsed']], y=.55, amp=170, thick=1.8, **MED),
     K('cardiac', 'CARDIAC\n*ARREST*', 130, style='fade', y=.27),
 ])
-SH('full', 'Captain Simon Kjær', img='kjaer', move='in', kb=.025, focus=[.5, .3], grade=G_DARK, fx='none', calm=True, tr='fade', items=[
+SH('parallax', 'Captain Simon Kjær', img='kjaer', move='in', kb=.025, focus=[.5, .3], grade=G_DARK, fx='none', calm=True, tr='fade', items=[
     LT('Simon', 'SIMON KJÆR', sub='DENMARK CAPTAIN'),
 ])
 # 3) CPR + defibrilatör: büyük temsilî şema (gerçek görüntü yok), etiketler söylendiği an
