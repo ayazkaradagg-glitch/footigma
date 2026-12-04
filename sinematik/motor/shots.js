@@ -361,7 +361,7 @@ function gTransfer(ctx, o, t) {
 }
 // ---------------- v1.4: hikâyeye uygun semboller (basit geometrik şekil yerine) ----------------
 // ICON(ctx, ad, boyut, renk, u): (0,0) merkezli çizer. u = animasyon ilerlemesi (kırılan kupa, yanan alev vb.)
-const ICONS = ['cup', 'cup_broken', 'ball', 'x', 'check', 'star', 'hourglass', 'calendar', 'flame', 'crown', 'eye', 'lock', 'whistle', 'boot', 'clock', 'medal', 'phone', 'document', 'medical'];
+const ICONS = ['cup', 'cup_broken', 'ball', 'x', 'check', 'star', 'hourglass', 'calendar', 'flame', 'crown', 'eye', 'lock', 'whistle', 'boot', 'clock', 'medal', 'phone', 'document', 'medical', 'heart', 'pulse'];
 function cupPath(ctx, s) { const k = s / 300; ctx.beginPath(); ctx.moveTo(-95 * k, -150 * k); ctx.lineTo(95 * k, -150 * k); ctx.bezierCurveTo(95 * k, -20 * k, 55 * k, 40 * k, 0, 48 * k); ctx.bezierCurveTo(-55 * k, 40 * k, -95 * k, -20 * k, -95 * k, -150 * k); }
 function cupBody(ctx, s, fill, line) { const k = s / 300; ctx.fillStyle = fill; ctx.strokeStyle = fill; cupPath(ctx, s); ctx.fill(); ctx.lineWidth = 16 * k; ctx.beginPath(); ctx.arc(-110 * k, -95 * k, 42 * k, Math.PI * .55, Math.PI * 1.45); ctx.stroke(); ctx.beginPath(); ctx.arc(110 * k, -95 * k, 42 * k, -Math.PI * .45, Math.PI * .45); ctx.stroke();
   ctx.fillRect(-14 * k, 46 * k, 28 * k, 70 * k); ctx.fillRect(-70 * k, 112 * k, 140 * k, 26 * k); ctx.fillRect(-85 * k, 136 * k, 170 * k, 26 * k); if (line) { ctx.strokeStyle = line; ctx.lineWidth = 3 * k; cupPath(ctx, s); ctx.stroke(); } }
@@ -404,6 +404,9 @@ function ICON(ctx, name, s, col, u = 1) {
     ctx.fillStyle = 'rgba(242,236,222,.96)'; ctx.beginPath(); ctx.moveTo(-110 * k, -150 * k); ctx.lineTo(60 * k, -150 * k); ctx.lineTo(110 * k, -100 * k); ctx.lineTo(110 * k, 150 * k); ctx.lineTo(-110 * k, 150 * k); ctx.closePath(); ctx.fill();
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.moveTo(60 * k, -150 * k); ctx.lineTo(60 * k, -100 * k); ctx.lineTo(110 * k, -100 * k); ctx.fill(); ctx.fillStyle = 'rgba(60,60,60,.45)'; for (let i = 0; i < 6; i++) ctx.fillRect(-80 * k, (-105 + i * 32) * k, (i === 5 ? 90 : 160) * k, 10 * k);
     const e = clamp((u - .2) / .6); ctx.strokeStyle = c; ctx.lineWidth = 7 * k; ctx.beginPath(); for (let i = 0; i <= 24 * e; i++) { const x = -70 + i * 6, y = 112 + Math.sin(i * .9) * 12; i ? ctx.lineTo(x * k, y * k) : ctx.moveTo(x * k, y * k); } ctx.stroke(); }
+  else if (name === 'heart' || name === 'pulse') { // v1.4.2 ek: kalp / nabız çizgisi (temsilî)
+    if (name === 'heart') { ctx.save(); ctx.scale(k * 1.5, k * 1.5); heartPath(ctx, 200); ctx.restore(); ctx.fillStyle = hexA(c, .92); ctx.fill(); }
+    else { ctx.strokeStyle = c; ctx.lineWidth = 14 * k; ctx.beginPath(); const P_ = [[-150, 0], [-60, 0], [-35, -40], [-10, 0], [10, 0], [30, -120], [55, 90], [75, 0], [150, 0]]; const m = Math.max(2, Math.round(P_.length * clamp(u / .8 + .1))); P_.slice(0, m).forEach(([x, y], i) => i ? ctx.lineTo(x * k, y * k) : ctx.moveTo(x * k, y * k)); ctx.stroke(); } }
   else if (name === 'medical') { // v1.4 ek: kırmızı haç + bandaj
     const p = backOut(clamp(u / .5)); ctx.scale(p, p); ctx.fillStyle = '#C8102E'; ctx.beginPath(); ctx.arc(0, 0, 140 * k, 0, TAU); ctx.fill(); ctx.fillStyle = '#F4F1EA'; ctx.fillRect(-30 * k, -95 * k, 60 * k, 190 * k); ctx.fillRect(-95 * k, -30 * k, 190 * k, 60 * k);
     ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 8 * k; ctx.beginPath(); ctx.arc(0, 0, 125 * k, 0, TAU); ctx.stroke(); }
@@ -491,7 +494,7 @@ function keyFx(ctx, t, sc) {
   const W = FORMAT.w, H = FORMAT.h, ip = t - sc.t; if (ip < 0) return; const e = easeOut(clamp(ip / .5)), bh = H * .05 * e;
   ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bh); ctx.fillRect(0, H - bh, W, bh);
   const sw = clamp((ip - .1) / .8); if (sw < 1) { ctx.fillStyle = hexA(GOLD, .9 * (1 - sw)); ctx.fillRect(0, bh - 3, W * easeOut(sw), 3); ctx.fillRect(W * (1 - easeOut(sw)), H - bh, W * easeOut(sw), 3); }
-  if (ip < .3) { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(255,236,200,${.22 * (1 - ip / .3)})`; ctx.fillRect(0, 0, W, H); }
+  if (ip < .3 && !sc.calm) { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(255,236,200,${.22 * (1 - ip / .3)})`; ctx.fillRect(0, 0, W, H); }
   ctx.restore();
 }
 // v1.4 spotlight kompozisyonu: tam ekran görselde odak noktasına düşen ışık, çevresi karanlık, tepeden ışık huzmesi ve toz
@@ -522,8 +525,46 @@ function gPact(ctx, o, t) {
     const rp = clamp((t - rt) / .3); if (rp > 0) { ctx.globalAlpha = a * rp; ctx.font = `600 40px ${MONO}`; ctx.letterSpacing = '10px'; ctx.fillStyle = G_; ctx.fillText(String(o.result).toUpperCase(), W / 2, py + ph / 2 + 105); ctx.letterSpacing = '0px'; } }
   ctx.restore();
 }
-const GKIND = { table: gTable, streak: gStreak, final: gFinal, icons: gIcons, score: gScore, clock: gClock, versus: gVersus, stats: gStats, career: gCareer, timeline: gCareer, trophy: gTrophy, player: gPlayer, tactic: gTactic, transfer: gTransfer, pact: gPact };
-const GBOX = { score: [-.065, .085], clock: [-.15, .19], versus: [-.16, .16], stats: [-.2, .2], career: [-.1, .1], timeline: [-.1, .1], trophy: [-.21, .2], player: [-.13, .13], tactic: [-.24, .23], transfer: [-.2, .14], table: [-.23, .2], streak: [-.13, .15], final: [-.21, .21], icons: [-.2, .2], pact: [-.22, .18] };
+// v1.4.2 ek (Eriksen): temsilî kalp ritmi ve ICD şeması. Gerçek tıbbi kayıt değildir: değer/ekran bilgisi yok, köşede "ILLUSTRATION".
+// G('ekg', at, mode='stop'|'restart'|'beat'|'flat', cues=[[kelime]]): stop = atar → rowT[0]'da düzleşir; restart = düz → rowT[0]'da yeniden atar.
+function ekgWave(p) { const g = (c, w) => Math.exp(-(((p - c) / w) ** 2)); return .12 * g(.18, .03) - .14 * g(.3, .008) + 1 * g(.33, .012) - .3 * g(.36, .01) + .24 * g(.56, .05); }
+function gEkg(ctx, o, t) {
+  const W = FORMAT.w, y = slotY(o, 'mid'), a = lifeA(o, t); if (a <= 0) return; const RT = o.rowT || [], md = o.mode || 'stop', sw = W * .86, x0 = W / 2 - sw / 2, amp = o.amp || 150, span = 2.6, per = .86;
+  const cut = RT[0] != null ? RT[0] : o.t0 + 1.2;
+  const live = tau => md === 'beat' ? true : md === 'flat' ? false : md === 'stop' ? tau < cut : tau >= cut;
+  ctx.save(); ctx.globalAlpha = a; const ap = easeOut(clamp((t - o.t0) / .5));
+  ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 2; for (let i = 0; i <= 10; i++) { const xx = x0 + i * sw / 10; ctx.beginPath(); ctx.moveTo(xx, y - amp * 1.3); ctx.lineTo(xx, y + amp * 1.3); ctx.stroke(); }
+  for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(x0, y + j * amp * .6); ctx.lineTo(x0 + sw, y + j * amp * .6); ctx.stroke(); }
+  const n = 320, pts = []; for (let i = 0; i <= n; i++) { const f = i / n; if (f > ap) break; const tau = t - span * (1 - f), v = live(tau) ? ekgWave(((tau % per) + per) % per / per) : 0; pts.push([x0 + f * sw, y - v * amp]); }
+  const col = o.color || ACC(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  [[16, hexA(col, .12)], [7, hexA(col, .35)], [3.5, col]].forEach(([lw, c]) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); pts.forEach(([X, Y], i) => i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y)); ctx.stroke(); });
+  if (pts.length) { const [X, Y] = pts[pts.length - 1]; ctx.fillStyle = '#fff'; ctx.shadowColor = col; ctx.shadowBlur = 24; ctx.beginPath(); ctx.arc(X, Y, 9, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; }
+  if (o.title) { ctx.globalAlpha = a * clamp((t - o.t0 - .2) / .4); ctx.font = `600 36px ${MONO}`; ctx.letterSpacing = '7px'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(String(o.title).toUpperCase(), W / 2, y - amp * 1.3 - 46); ctx.letterSpacing = '0px'; ctx.globalAlpha = a; }
+  ctx.font = `600 22px ${MONO}`; ctx.letterSpacing = '4px'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText(o.label || 'ILLUSTRATION', x0 + sw, y + amp * 1.3 + 14); ctx.letterSpacing = '0px';
+  ctx.restore();
+}
+// G('icd', at, title='ICD', lines=[...], label='ILLUSTRATION', cues=[[kelime]]): göğüs silueti, köprücük altında küçük cihaz, kalbe giden ince kablo; rowT[0]'da cihazdan kalbe tek altın darbe.
+function heartPath(ctx, s) { ctx.beginPath(); ctx.moveTo(0, s * .32); ctx.bezierCurveTo(-s * .62, -s * .08, -s * .42, -s * .62, 0, -s * .3); ctx.bezierCurveTo(s * .42, -s * .62, s * .62, -s * .08, 0, s * .32); ctx.closePath(); }
+function gIcd(ctx, o, t) {
+  const W = FORMAT.w, y = slotY(o, 'mid'), a = lifeA(o, t); if (a <= 0) return; const ip = t - o.t0, col = ACC(), RT = o.rowT || [], sh = RT[0] != null ? RT[0] : o.t0 + 1.6, cx = W / 2, cy = y + 40;
+  ctx.save(); ctx.globalAlpha = a; const e = easeOut(clamp(ip / .8));
+  ctx.strokeStyle = `rgba(255,255,255,${.5 * e})`; ctx.lineWidth = 5; ctx.fillStyle = 'rgba(255,255,255,.04)';
+  ctx.beginPath(); ctx.arc(cx, cy - 330, 92, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - 60, cy - 238); ctx.lineTo(cx - 60, cy - 205); ctx.bezierCurveTo(cx - 250, cy - 190, cx - 330, cy - 150, cx - 350, cy - 40); ctx.lineTo(cx - 380, cy + 260); ctx.lineTo(cx + 380, cy + 260); ctx.lineTo(cx + 350, cy - 40); ctx.bezierCurveTo(cx + 330, cy - 150, cx + 250, cy - 190, cx + 60, cy - 205); ctx.lineTo(cx + 60, cy - 238); ctx.fill(); ctx.stroke();
+  const hb = 1 + .06 * Math.max(0, Math.sin(t * TAU / .86) ** 16), hx = cx - 40, hy = cy + 40; ctx.save(); ctx.translate(hx, hy); ctx.scale(hb * e, hb * e); heartPath(ctx, 190); ctx.fillStyle = 'rgba(200,16,46,.55)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+  const dx = cx + 170, dy = cy - 120, dp = backOut(clamp((ip - .5) / .4));
+  const lu = easeInOut(clamp((ip - .8) / .9)); if (lu > 0) { ctx.strokeStyle = hexA(col, .9); ctx.lineWidth = 4; ctx.beginPath(); for (let k = 0; k <= 30; k++) { const s = lu * k / 30, X = (1 - s) ** 2 * dx + 2 * (1 - s) * s * (cx + 110) + s * s * (hx + 30), Y = (1 - s) ** 2 * dy + 2 * (1 - s) * s * (cy - 20) + s * s * (hy + 10); k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } ctx.stroke(); }
+  if (dp > 0) { ctx.save(); ctx.translate(dx, dy); ctx.scale(dp, dp); ctx.fillStyle = '#1B1F1D'; rrect(ctx, -48, -34, 96, 68, 20); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, 8, 0, TAU); ctx.fill(); ctx.restore(); }
+  const pu = clamp((t - sh) / .7); if (pu > 0 && pu < 1) { const s = easeOut(pu), X = (1 - s) ** 2 * dx + 2 * (1 - s) * s * (cx + 110) + s * s * (hx + 30), Y = (1 - s) ** 2 * dy + 2 * (1 - s) * s * (cy - 20) + s * s * (hy + 10); ctx.fillStyle = '#FFF4D6'; ctx.shadowColor = col; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(X, Y, 14, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; }
+  const ring = clamp((t - sh - .6) / .8); if (ring > 0 && ring < 1) { ctx.strokeStyle = hexA(col, .8 * (1 - ring)); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(hx, hy, 80 + 120 * ring, 0, TAU); ctx.stroke(); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 16;
+  if (o.title) { ctx.globalAlpha = a * dp; ctx.font = `700 64px ${COND}`; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(String(o.title).toUpperCase(), dx + 70, dy - 6); ctx.textAlign = 'center'; ctx.globalAlpha = a; }
+  (o.lines || []).forEach((ln, i) => { ctx.globalAlpha = a * clamp((ip - .9 - i * .3) / .4); ctx.fillStyle = i ? 'rgba(255,255,255,.8)' : '#fff'; fitFont(ctx, String(ln).toUpperCase(), i ? 600 : 700, i ? 30 : 46, i ? MONO : COND, W * .84); ctx.fillText(String(ln).toUpperCase(), cx, cy + 330 + i * 58); });
+  ctx.globalAlpha = a; ctx.shadowBlur = 0; ctx.font = `600 22px ${MONO}`; ctx.letterSpacing = '4px'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText(o.label || 'ILLUSTRATION', cx + 380, cy + 272); ctx.letterSpacing = '0px';
+  ctx.restore();
+}
+const GKIND = { table: gTable, streak: gStreak, final: gFinal, icons: gIcons, score: gScore, clock: gClock, versus: gVersus, stats: gStats, career: gCareer, timeline: gCareer, trophy: gTrophy, player: gPlayer, tactic: gTactic, transfer: gTransfer, pact: gPact, ekg: gEkg, icd: gIcd };
+const GBOX = { score: [-.065, .085], clock: [-.15, .19], versus: [-.16, .16], stats: [-.2, .2], career: [-.1, .1], timeline: [-.1, .1], trophy: [-.21, .2], player: [-.13, .13], tactic: [-.24, .23], transfer: [-.2, .14], table: [-.23, .2], streak: [-.13, .15], final: [-.21, .21], icons: [-.2, .2], pact: [-.22, .18], ekg: [-.11, .11], icd: [-.24, .24] };
 const SDRAW = { k: kText, num: nText, lt: lowerThird, g: (ctx, o, t, sc) => { const b = GBOX[o.kind] || [-.15, .15], y = slotY(o, o.kind === 'score' ? 'score' : 'mid'); if (lifeA(o, t) > 0) occ(FORMAT.w * .05, y + b[0] * FORMAT.h, FORMAT.w * .95, y + b[1] * FORMAT.h);
   (GKIND[o.kind] || (() => WARN.add('bilinmeyen grafik: ' + o.kind)))(ctx, o, t, sc); } };
 

@@ -51,5 +51,14 @@ FOOTIGMA'nın henüz kendi verisi yok. Aşağıdaki kurallar, kitin geldiği Tü
 30. **Basit kutular yerine hikâyenin sembolü** (kırılan kupa, kum saati); final, kupa ve yenilgi anları kendi animasyonunu ister.
 31. **Kapanış 3-4 sn yeter;** "Comment below" sadece ekranda.
 
+## Adriano / Figo düzeltme turları (4 Aralık 2026) — kullanıcı değerlendirmesi
+32. **İsim bandı yalnızca görselde gerçekten o kişi varsa kullanılır.** Adriano videosunda Adriano'nun kendi fotoğrafına "babası" bandı konmuştu; görseldeki kişi başka biri gibi etiketlenmez.
+33. **Görselin tarihi sahnede anlatılan andan sonra olamaz.** Figo videosunda seçim anlatılırken 8 gün sonraki tanıtım fotoğrafı kullanılmıştı; IMGINFO tarihi anlatılan anla karşılaştırılır.
+34. **Aynı karenin farklı kırpımları "aynı fotoğraf" sayılır**; tekrar yasağı kırpımlar için de geçerli.
+35. **Pinterest kaynak sayılmaz;** README'ye asıl yayın (kulüp, ajans, gazete, Commons) yazılır. Asıl yayını bulunamayan Pinterest görseli kullanılmaz.
+36. **Görselsiz düz renkli "type" sahnesi yerine katmanlı kompozisyon:** gerçek görsel + tipografi ya da bilgi anlatan motion graphics.
+37. **Art arda aynı kişinin 3+ fotoğrafı yerine bilgi anlatan motion graphics** (semboller, zaman çizelgesi, rota).
+38. **Climax en az 3 farklı gerçek fotoğrafla montaj** olur.
+
 ## Kanıt günlüğü
 Tarih | Platform | Örneklem | Metrik | Gözlem | Yeni kural / test

@@ -130,7 +130,7 @@ def SC(kind, ph, items=(), year=None, cam=None, glitch=None, boom=False, lead=.3
 LAYOUTS = ('full', 'pan', 'blur', 'parallax', 'split', 'type', 'spotlight', 'auto')
 def SH(layout, ph, items=(), img=None, img2=None, move=None, focus=None, focus2=None, color=None, bg=None, colors=None, labels=None,
        tr=None, peak=False, year=None, lead=.3, grade=None, fx=None, reveal=None, kb=None, glitch=None, boom=False,
-       imgs=None, climax=None, lock=False, about=None, key=False, reuse=False, vs=None):
+       imgs=None, climax=None, lock=False, about=None, key=False, reuse=False, vs=None, calm=False):
     """imgs: aynı sahnede sırayla gösterilecek ek görseller (uzun cümlede görsel değişimi, climax montajı).
     climax=True: hikâyenin zirvesi (özel sahne). lock=True: yönetmen kompozisyonu değiştirmez. about: sahnenin anlattığı (görsel ilişki kontrolü)."""
     if layout not in LAYOUTS: sys.exit(f'bilinmeyen kompozisyon: {layout!r} (seçenekler: {", ".join(LAYOUTS)})')
@@ -139,14 +139,14 @@ def SH(layout, ph, items=(), img=None, img2=None, move=None, focus=None, focus2=
     t = T(ph) - lead; CUR0 = CUR[0]
     SCENES.append(dict(kind='shot', layout=layout, t=t, items=list(items), img=img, img2=img2, move=move, focus=focus, focus2=focus2, color=color, bg=bg,
                        colors=colors, labels=labels, tr=tr, peak=peak, year=year, grade=grade, fx=fx, reveal=reveal, kb=kb, glitch=glitch or [], boom=boom, cur=CUR0, cam=None,
-                       imgs=list(imgs or []), climax=climax, lock=lock, about=about, key=key, reuse=reuse, vs=vs))
+                       imgs=list(imgs or []), climax=climax, lock=lock, about=about, key=key, reuse=reuse, vs=vs, calm=calm))
 def K(at, text, size=150, style=None, color=None, slot=None, y=None, sub=None, until=None, **k): return dict(type='k', at=at, text=text, size=size, style=style, color=color, slot=slot, y=y, sub=sub, until=until, **k)
 def N(at, frm, to, prefix='', suffix='', sub=None, dur=1.2, size=260, dec=0, slot=None, y=None, until=None, roll=None, **k):
     # roll: sayının saydırılması. Küçük sayılarda (fark < 20) varsayılan KAPALI: ara değerler ("5 OF 9") yanlış bilgi gibi görünmesin.
     if roll is None: roll = abs(to - frm) >= 20
     return dict(type='num', at=at, frm=frm, to=to, prefix=prefix, suffix=suffix, sub=sub, dur=dur, size=size, dec=dec, slot=slot, y=y, until=until, roll=roll, **k)
 def LT(at, name, sub=None, color=None, y=None, until=None, **k): return dict(type='lt', at=at, name=name, sub=sub, color=color, y=y, until=until, **k)
-GKINDS = ('score', 'clock', 'versus', 'stats', 'career', 'timeline', 'trophy', 'player', 'tactic', 'transfer', 'table', 'streak', 'final', 'icons', 'pact')
+GKINDS = ('score', 'clock', 'versus', 'stats', 'career', 'timeline', 'trophy', 'player', 'tactic', 'transfer', 'table', 'streak', 'final', 'icons', 'pact', 'ekg', 'icd')
 def G(kind, at, **p):
     if kind not in GKINDS: sys.exit(f'bilinmeyen grafik: {kind!r} (seçenekler: {", ".join(GKINDS)})')
     if 'focus' in p: p['fc'] = p.pop('focus')
@@ -503,8 +503,8 @@ for si, sc in enumerate(SCENES):
             key = (o['type'] in ('k', 'num') and (o.get('slot'), o.get('y'))) or (o['type'] == 'lt' and ('lt',)) or (o['type'] == 'g' and ('g', o.get('slot'), o.get('y'))) or None
             if key in byslot and byslot[key]['t1'] > o['t0']: byslot[key]['t1'] = o['t0']   # aynı yuvadaki önceki öğe yerini bırakır
             byslot[key] = o; OBJ.append(o)
-        for o in [o for o in OBJ if o.get('_sc') == si and o['type'] == 'g' and o['kind'] in ('table', 'icons', 'pact')]:   # v1.4: satırlar sırayla, söylendiği an
-            rows_ = o.get('rows') if o['kind'] == 'table' else (o.get('cues') if o['kind'] == 'pact' else o.get('items'))
+        for o in [o for o in OBJ if o.get('_sc') == si and o['type'] == 'g' and o['kind'] in ('table', 'icons', 'pact', 'ekg', 'icd')]:   # v1.4: satırlar sırayla, söylendiği an
+            rows_ = o.get('rows') if o['kind'] == 'table' else (o.get('cues') if o['kind'] in ('pact', 'ekg', 'icd') else o.get('items'))
             if not rows_: continue
             avail = o['t1'] - o['t0'] - .5; step = min(.55, max(.22, avail / max(1, len(rows_)))); rt = []; last = o['t0'] + .1 - step
             for r_ in rows_:   # satır, yılı/adı söylendiği an gelir; söylenmiyorsa eşit aralıkla
@@ -524,7 +524,7 @@ for si, sc in enumerate(SCENES):
         e = dict(t=round(t_s, 3), s='shot', i=si, pk=pk, t1=round(min(t_e, END), 3), layout=sc['layout'], img=img, img2=img2,
                  f1=sc.get('focus') or (META.get(img, {}).get('focus') if img else None), f2=sc.get('focus2') or (META.get(img2, {}).get('focus') if img2 else None),
                  move=sc.get('move'), kb=sc.get('kb'), color=sc.get('color'), bg=sc.get('bg'), colors=sc.get('colors'), labels=sc.get('labels'),
-                 grade=sc.get('grade'), fx=sc.get('fx'), reveal=sc.get('reveal'), peak=bool(sc.get('peak')), cam=[], segs=sc.get('segs'), climax=bool(sc.get('climax')) or None, key=bool(sc.get('key')) or None, vs=sc.get('vs'))
+                 grade=sc.get('grade'), fx=sc.get('fx'), reveal=sc.get('reveal'), peak=bool(sc.get('peak')), cam=[], segs=sc.get('segs'), climax=bool(sc.get('climax')) or None, key=bool(sc.get('key')) or None, vs=sc.get('vs'), calm=bool(sc.get('calm')) or None)
         e['tr'] = _tr(sc, si)
         SPC.append({k: v for k, v in e.items() if v is not None})
         if sc.get('year') is not None: TLK.append(dict(t=round(t_s + .4, 3), v=sc['year'], dur=1.2))

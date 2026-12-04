@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v1.4.2 — 4 Aralık 2026: Eriksen denemesi için küçük motor ekleri (geriye uyumlu)
+- `shots.js`: `G('ekg', mode='stop'|'restart'|'beat'|'flat', cues=[[kelime]])` temsilî kalp ritmi (değer/ekran bilgisi yok, "ILLUSTRATION"); `G('icd', title, lines, cues)` göğüs silueti + cihaz şeması ("ILLUSTRATION"); `ICON` 'heart', 'pulse'; anahtar an efekti `sc.calm` ise ışık flaşı çizmez.
+- `derle.py`: `GKINDS` 'ekg', 'icd' (ipucu zamanlaması `cues` ile); `SH(..., calm=True)` (sağlık krizi gibi sahnelerde flaşsız anahtar an).
+- `ses.py`: `production.json` → `overrides.music_phases = [[sn, "suspense"], [sn, "memorial"], [sn, "epic"]]` ile tek videoda aşamalı müzik (~2,5 sn geçiş). Verilmezse eski tek karakterli müzik aynen kullanılır.
+- Bu eklerin hiçbiri mevcut storyboard'ların çıktısını değiştirmez (yeni parametre verilmedikçe devreye girmez).
+
 ## v1.4 — 29 Kasım 2026: Benfica / Guttmann laneti değerlendirmesi
 Kaynak: kullanıcının Benfica videosu değerlendirmesi. Yönetmen, motor, profiller ve kalite kontrolüne kalıcı.
 

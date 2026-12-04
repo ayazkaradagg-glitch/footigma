@@ -119,6 +119,36 @@ for pk in E.get('peaks') or []: inten = inten + .45 * np.exp(-((t - pk - .6) / 1
 mus = mus / max(1e-9, np.max(np.abs(mus))) * inten * drn * np.interp(t, [0, .5, DUR - 2, DUR], [0, 1, 1, 0])
 pia = pia / max(1e-9, np.max(np.abs(pia))) * inten
 if np.max(np.abs(perc)) > 0: perc = perc / np.max(np.abs(perc)) * inten
+# v1.4.2 ek: aşamalı müzik (production.json overrides.music_phases = [[sn, "suspense"], [36, "memorial"], [54, "epic"]]).
+# Her aşama brand/music.json'daki karakteriyle (step, drone, piano, transpose) ayrı sentezlenir; aşamalar arası ~2,5 sn yumuşak geçiş.
+# Verilmezse yukarıdaki tek karakterli müzik aynen kullanılır (varsayılan davranış değişmez).
+if P.get('music_phases') and not LEGACY:
+    ALLM = json.load(open(os.path.join(ROOT, 'brand', 'music.json'))); PH = sorted(P['music_phases'], key=lambda x: x[0]); XF = 2.5
+    def layers(Mp):
+        r_ = 2 ** (Mp.get('transpose', 0) / 12); m_ = np.zeros(N)
+        for i, c0 in enumerate(np.arange(0, DUR, L)):
+            ch = chords[i % 4]; n = int((L + 3) * SR); u = np.arange(n) / SR
+            x = sum(a * np.sin(2 * np.pi * f * r_ * u + np.sin(2 * np.pi * .07 * u) * 1.5) for f, a in zip(ch, [.5, .35, .2, .14]))
+            x *= np.minimum(1, u / 2.5) * np.minimum(1, np.maximum(0, (L + 3 - u) / 3)); place(m_, x, c0, 1)
+        m_ = lp(m_, 900); p_ = np.zeros(N)
+        for i, tt in enumerate(np.arange(2.5, DUR - 3, Mp.get('step', 3.2))):
+            f = notes[i % len(notes)] * r_; n = int(3.0 * SR); u = np.arange(n) / SR
+            place(p_, (np.sin(2 * np.pi * f * u) + .3 * np.sin(2 * np.pi * 2 * f * u) + .1 * np.sin(2 * np.pi * 3 * f * u)) * np.exp(-u * 1.3) * np.minimum(1, u / .008), tt, .5)
+        p_ = lp(p_, 2600); q_ = np.zeros(N)
+        if Mp.get('step', 3.2) <= 2.0:
+            for tt in np.arange(1.0, DUR - 2, Mp['step'] / 2): place(q_, hit()[:int(.5 * SR)], tt, .35)
+        nz = lambda x: x / max(1e-9, np.max(np.abs(x)))
+        return nz(m_), nz(p_), (nz(q_) if np.max(np.abs(q_)) > 0 else q_)
+    mus2, pia2, perc2 = np.zeros(N), np.zeros(N), np.zeros(N)
+    for k_, (t0_, name_) in enumerate(PH):
+        Mp = dict(M); Mp.update(ALLM.get(name_, {}))
+        t1_ = PH[k_ + 1][0] if k_ + 1 < len(PH) else DUR + 10
+        w_ = np.clip((t - (t0_ - XF / 2)) / XF, 0, 1) if k_ else np.ones(N)
+        w_ = w_ * (1 - np.clip((t - (t1_ - XF / 2)) / XF, 0, 1))
+        m_, p_, q_ = layers(Mp)
+        mus2 += w_ * m_ * Mp['drone'] / max(1e-9, M['drone']); pia2 += w_ * p_ * Mp['piano'] / max(1e-9, M['piano']); perc2 += w_ * q_
+        print('müzik aşaması', round(t0_, 1), name_)
+    mus = mus2 * inten * drn * np.interp(t, [0, .5, DUR - 2, DUR], [0, 1, 1, 0]); pia = pia2 * inten; perc = perc2 * inten
 
 # ---------------- anlatıcı + karışım ----------------
 pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', 'build/voice.mp3', '-ar', str(SR), '-ac', '1', '-f', 's16le', '-'], capture_output=True, check=True).stdout
