@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v1.4.3 — 4 Aralık 2026: Eriksen düzeltme turu için motor ekleri (geriye uyumlu)
+- `derle.py`: `SH(..., cuts=[kelime...])` — `imgs` görselleri söylenen kelimede kesilir (kelimeye bağlı montaj); `foci={anahtar: [x, y]}` görsel başına odak; `card=1.13` parallax kartını büyütür. Verilmezse eski bölme mantığı aynen çalışır.
+- `shots.js`: yeni `G('cpr')` (göğüs silueti, ritmik bası, defibrilatör pedleri ve simgesi, söylendikçe CPR / DEFIBRILLATOR); `badge=True` ile "MEDICAL ILLUSTRATION" rozeti (32 px, sol alt); `G('ekg')` için `thick`, `titleSize`, `panel`, `mode='shock'` (düz → tek şok → ritim); `G('icd')` için `scale`, `dev`, `titleSize`, `sizes`; `K(..., sub='a\nb', subSize=)` çok satırlı alt satır. Parametre verilmezse çizim önceki sürümle aynıdır.
+
 ## v1.4.2 — 4 Aralık 2026: Eriksen denemesi için küçük motor ekleri (geriye uyumlu)
 - `shots.js`: `G('ekg', mode='stop'|'restart'|'beat'|'flat', cues=[[kelime]])` temsilî kalp ritmi (değer/ekran bilgisi yok, "ILLUSTRATION"); `G('icd', title, lines, cues)` göğüs silueti + cihaz şeması ("ILLUSTRATION"); `ICON` 'heart', 'pulse'; anahtar an efekti `sc.calm` ise ışık flaşı çizmez.
 - `derle.py`: `GKINDS` 'ekg', 'icd' (ipucu zamanlaması `cues` ile); `SH(..., calm=True)` (sağlık krizi gibi sahnelerde flaşsız anahtar an).

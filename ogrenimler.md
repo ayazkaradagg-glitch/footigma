@@ -59,6 +59,11 @@ FOOTIGMA'nın henüz kendi verisi yok. Aşağıdaki kurallar, kitin geldiği Tü
 36. **Görselsiz düz renkli "type" sahnesi yerine katmanlı kompozisyon:** gerçek görsel + tipografi ya da bilgi anlatan motion graphics.
 37. **Art arda aynı kişinin 3+ fotoğrafı yerine bilgi anlatan motion graphics** (semboller, zaman çizelgesi, rota).
 38. **Climax en az 3 farklı gerçek fotoğrafla montaj** olur.
+39. **Kulüp/kariyer sayımı sembolle değil, söylenen anda o kulübün gerçek fotoğrafıyla** gösterilir (`SH(..., imgs=[...], cuts=['Tottenham', 'Inter'])`); forma sponsoru dönemle uyumlu olmalı (Eriksen: Ajax Aegon, Spurs AIA, Inter Pirelli).
+40. **Hassas an (sağlık krizi) için gerçek kare ancak öznenin görünmediği geniş/arka plan karesiyle** kullanılır; yerdeki kişi, müdahale, sağlık çantası ya da sedye kadraja giriyorsa o kısım kırpılır, kırpılamıyorsa kare reddedilir. Reddedilenler README'ye yazılır.
+41. **Tıbbi animasyonlar büyük ve okunur olmalı:** yazı ≥ 44 px, kalın çizgi, sahne boyunca "MEDICAL ILLUSTRATION" rozeti (≥ 30 px, `badge=True`); kısaltma yerine tam ad (ICD → IMPLANTABLE CARDIOVERTER-DEFIBRILLATOR).
+42. **Alıntıya atıf ekranda:** kişi + görev + tarih (≥ 34 px), birincil kaynak tarihi iki bağımsız haberle doğrulanır; özet cümle tırnak içine alınmaz.
+43. **Climax'ta ana kare açık bir gol sevinci, kesmeler söylenen kelimeye oturur** (tribün → giriş → şut → sevinç → takım arkadaşı); yüzü kesen yakın kırpma yerine `foci={...}` ile odak verilir. Kancada kullanılan fotoğraf climax'ta tekrar edilmez.
 
 ## Kanıt günlüğü
 Tarih | Platform | Örneklem | Metrik | Gözlem | Yeni kural / test

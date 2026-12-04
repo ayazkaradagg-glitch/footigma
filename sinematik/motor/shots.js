@@ -127,7 +127,7 @@ function drawShot(ctx, t, sc) {
     if (bsrc) { const p = L === 'parallax' ? 2.2 : 1; cover(ctx, bsrc, 0, 0, W, H, [.5, .5], (L === 'parallax' ? 1.18 : 1.25) + (K.z - 1) * p, K.dx * p * 1.5 - (L === 'parallax' ? .03 * (u - .5) : 0), K.dy * p);
       if (L === 'parallax') { ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.fillRect(0, 0, W, H); } } else bgGradient(ctx, sc, t);
     if (src) {
-      const maxH = H * (L === 'parallax' ? .56 : .6), [cw, ch] = contain(src, W * (L === 'parallax' ? .86 : .94), maxH), zf = L === 'parallax' ? 1 + (K.z - 1) * .5 : K.z * .985 + .015;
+      const maxH = H * (L === 'parallax' ? .56 : .6), [cw, ch] = contain(src, Math.min(W * .97, W * (L === 'parallax' ? .86 : .94) * (sc.card || 1)), maxH), zf = L === 'parallax' ? 1 + (K.z - 1) * .5 : K.z * .985 + .015;
       const cx = W / 2 - (L === 'parallax' ? K.dx * W * .6 : 0), cy = H * .41 - (L === 'parallax' ? K.dy * H * .4 : 0);
       if (Math.min(src.width, src.height) < 500) WARN.add('çok küçük görsel: ' + S.img);
       photoCard(ctx, src, cx + (L === 'parallax' ? W * .035 * (u - .5) : 0), cy, cw * zf, ch * zf, L === 'parallax' ? lerp(-.015, .015, u) : 0);
@@ -223,8 +223,8 @@ function kText(ctx, o, t, sc) {
     if (st === 'stamp') { ctx.shadowColor = 'transparent'; const tw = ctx.measureText(txt.replace(/\*/g, '')).width; ctx.strokeStyle = o.color || acc; ctx.lineWidth = fs * .06; ctx.strokeRect(-tw / 2 - fs * .25, -fs * .62, tw + fs * .5, fs * 1.2); }
     ctx.restore();
   });
-  { let mw = 0; for (const s of lines) mw = Math.max(mw, ctx.measureText(s.replace(/\*/g, '')).width); occ(W / 2 - mw / 2 - 20, y0 - fs * .62, W / 2 + mw / 2 + 20, y0 + (lines.length - 1) * lh * (fs / size) + fs * .62 + (o.sub ? size * .4 : 0)); }
-  if (o.sub) { const u = clamp((t - o.t0 - .25) / .3); if (u > 0) { ctx.globalAlpha = a * u; ctx.font = `600 ${Math.round(size * .26)}px ${MONO}`; ctx.letterSpacing = (size * .05) + 'px'; { const sw = ctx.measureText(o.sub).width, mx = W * .84; if (sw > mx) { const s2 = Math.max(26, Math.round(size * .26 * mx / sw)); if (s2 < 30) WARN.add('başlık alt satırı mobil için uzun: ' + o.sub); ctx.font = `600 ${s2}px ${MONO}`; ctx.letterSpacing = (s2 * .12) + 'px'; } } ctx.fillStyle = acc; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 16; ctx.fillText(o.sub, W / 2, y0 + lines.length * lh * (fs / size) - lh * .2); } }
+  { let mw = 0; for (const s of lines) mw = Math.max(mw, ctx.measureText(s.replace(/\*/g, '')).width); occ(W / 2 - mw / 2 - 20, y0 - fs * .62, W / 2 + mw / 2 + 20, y0 + (lines.length - 1) * lh * (fs / size) + fs * .62 + (o.sub ? size * .4 + (String(o.sub).split('\n').length - 1) * (o.subSize || size * .26) * 1.45 : 0)); }
+  if (o.sub) { const u = clamp((t - o.t0 - .25) / .3); if (u > 0) { const subs = String(o.sub).split('\n'), sz0 = o.subSize || Math.round(size * .26); subs.forEach((sl, si) => { ctx.globalAlpha = a * u; ctx.font = `600 ${sz0}px ${MONO}`; ctx.letterSpacing = (o.subSize ? sz0 * .14 : size * .05) + 'px'; { const sw = ctx.measureText(sl).width, mx = W * .84; if (sw > mx) { const s2 = Math.max(26, Math.round(sz0 * mx / sw)); if (s2 < 30) WARN.add('başlık alt satırı mobil için uzun: ' + sl); ctx.font = `600 ${s2}px ${MONO}`; ctx.letterSpacing = (s2 * .12) + 'px'; } } ctx.fillStyle = si && o.subColor2 ? o.subColor2 : acc; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 16; ctx.fillText(sl, W / 2, y0 + lines.length * lh * (fs / size) - lh * .2 + si * sz0 * 1.45); }); } }
   ctx.restore();
 }
 function nText(ctx, o, t, sc) { // sayaç
@@ -525,46 +525,93 @@ function gPact(ctx, o, t) {
     const rp = clamp((t - rt) / .3); if (rp > 0) { ctx.globalAlpha = a * rp; ctx.font = `600 40px ${MONO}`; ctx.letterSpacing = '10px'; ctx.fillStyle = G_; ctx.fillText(String(o.result).toUpperCase(), W / 2, py + ph / 2 + 105); ctx.letterSpacing = '0px'; } }
   ctx.restore();
 }
+// v1.4.3 ek: "MEDICAL ILLUSTRATION" rozeti (o.badge), sahne boyunca alt köşede; verilmezse eski küçük etiket çizilir.
+function illusBadge(ctx, o, a) {
+  if (!o.badge) return false; const W = FORMAT.w, H = FORMAT.h, txt = o.badge === true ? 'MEDICAL ILLUSTRATION' : String(o.badge), fs = o.badgeSize || 32;
+  ctx.save(); ctx.globalAlpha = a; ctx.shadowBlur = 0; ctx.font = `600 ${fs}px ${MONO}`; ctx.letterSpacing = (fs * .16) + 'px'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(txt).width, x = W * .06, y = H * (o.badgeY || .838), ph = fs * 1.7;
+  rrect(ctx, x, y - ph / 2, tw + fs * 1.3, ph, ph / 2); ctx.fillStyle = 'rgba(8,10,9,.72)'; ctx.fill(); ctx.strokeStyle = hexA(ACC(), .75); ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.fillText(txt, x + fs * .65, y + 1); ctx.restore(); return true;
+}
+// G('cpr', at, cues=[['CPR'], ['defibrillator']], badge=True): göğüs silueti, sternumda ritmik bası çizgileri (rowT[0]'dan), rowT[1]'de defibrilatör simgesi + tek darbe.
+// Temsilî şemadır: kişi, değer, ekran bilgisi yok. Flaş/sarsıntı yok.
+function gCpr(ctx, o, t) {
+  const W = FORMAT.w, a = lifeA(o, t); if (a <= 0) return; const y = slotY(o, 'mid'), RT = o.rowT || [], c1 = RT[0] != null ? RT[0] : o.t0 + .4, c2 = RT[1] != null ? RT[1] : c1 + 1.6, col = ACC(), ip = t - o.t0, cx = W / 2, cy = y + 60, S = o.scale || 1;
+  ctx.save(); ctx.globalAlpha = a; const e = easeOut(clamp(ip / .7));
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(S, S);
+  ctx.strokeStyle = `rgba(255,255,255,${.55 * e})`; ctx.lineWidth = 5; ctx.fillStyle = 'rgba(255,255,255,.05)';
+  ctx.beginPath(); ctx.arc(0, -330, 92, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-60, -238); ctx.lineTo(-60, -205); ctx.bezierCurveTo(-250, -190, -330, -150, -350, -40); ctx.lineTo(-380, 230); ctx.lineTo(380, 230); ctx.lineTo(350, -40); ctx.bezierCurveTo(330, -150, 250, -190, 60, -205); ctx.lineTo(60, -238); ctx.fill(); ctx.stroke();
+  const per = .55, ph = ((t - c1) % per + per) % per / per, on = t >= c1, push = on ? Math.max(0, Math.sin(ph * Math.PI)) : 0;
+  // bası halkaları
+  if (on) for (let k = 0; k < 3; k++) { const r = ((ph + k / 3) % 1); ctx.strokeStyle = hexA(col, .55 * (1 - r)); ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(0, -40, 90 + 170 * r, 40 + 80 * r, 0, 0, TAU); ctx.stroke(); }
+  // eller (üst üste iki avuç, aşağı-yukarı)
+  const hu = easeOut(clamp((t - c1 + .3) / .4)); if (hu > 0) { ctx.save(); ctx.globalAlpha = a * hu; ctx.translate(0, -150 + 34 * push);
+    ctx.fillStyle = '#E9E2D2'; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 3; rrect(ctx, -78, 40, 156, 70, 30); ctx.fill(); ctx.stroke(); rrect(ctx, -70, 0, 140, 62, 28); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(233,226,210,.9)'; ctx.fillRect(-26, -170, 52, 175); ctx.restore();
+    // aşağı ok
+    ctx.fillStyle = hexA(col, .9 * hu); ctx.beginPath(); ctx.moveTo(-26, -290 + 20 * push); ctx.lineTo(26, -290 + 20 * push); ctx.lineTo(0, -250 + 20 * push); ctx.fill(); }
+  // defibrilatör: iki ped + cihaz simgesi, c2'de tek altın darbe
+  const du = backOut(clamp((t - c2) / .45));
+  if (du > 0) { ctx.save(); ctx.globalAlpha = a * clamp((t - c2) / .3);
+    [[-210, -150], [190, 90]].forEach(([px, py]) => { ctx.fillStyle = '#F4F0E6'; rrect(ctx, px - 50, py - 36, 100, 72, 14); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke(); });
+    const zap = clamp((t - c2 - .35) / .5); if (zap > 0 && zap < 1) { ctx.strokeStyle = hexA('#FFF4D6', 1 - zap); ctx.lineWidth = 10; ctx.shadowColor = col; ctx.shadowBlur = 30; ctx.beginPath(); ctx.moveTo(-210, -150); ctx.lineTo(-60, -60); ctx.lineTo(-90, -20); ctx.lineTo(40, 40); ctx.lineTo(10, 70); ctx.lineTo(190, 90); ctx.stroke(); ctx.shadowBlur = 0; }
+    ctx.restore();
+    ctx.save(); ctx.translate(270, -300); ctx.scale(du, du); ctx.fillStyle = '#1B1F1D'; rrect(ctx, -95, -75, 190, 150, 26); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.stroke();
+    ctx.save(); ctx.translate(-22, 0); heartPath(ctx, 95); ctx.fillStyle = 'rgba(200,16,46,.9)'; ctx.fill(); ctx.restore();
+    ctx.fillStyle = '#FFE08A'; ctx.beginPath(); ctx.moveTo(40, -48); ctx.lineTo(8, 6); ctx.lineTo(34, 6); ctx.lineTo(18, 52); ctx.lineTo(64, -10); ctx.lineTo(38, -10); ctx.lineTo(58, -48); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  ctx.restore();
+  // etiketler: söylendiği anda büyük
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 18;
+  const l1 = clamp((t - c1 + .1) / .35); if (l1 > 0) { ctx.globalAlpha = a * l1; ctx.font = `700 ${o.size1 || 150}px ${COND}`; ctx.letterSpacing = '8px'; ctx.fillStyle = '#fff'; ctx.fillText('CPR', cx, cy + 230 * S + 110 - 20 * (1 - l1)); }
+  const l2 = clamp((t - c2 + .1) / .35); if (l2 > 0) { ctx.globalAlpha = a * l2; ctx.font = `700 ${o.size2 || 92}px ${COND}`; ctx.letterSpacing = '6px'; ctx.fillStyle = col; fitFont(ctx, 'DEFIBRILLATOR', 700, o.size2 || 92, COND, W * .86); ctx.fillText('DEFIBRILLATOR', cx, cy + 230 * S + 225 - 20 * (1 - l2)); }
+  ctx.letterSpacing = '0px'; ctx.shadowBlur = 0;
+  illusBadge(ctx, o, a); ctx.restore();
+}
 // v1.4.2 ek (Eriksen): temsilî kalp ritmi ve ICD şeması. Gerçek tıbbi kayıt değildir: değer/ekran bilgisi yok, köşede "ILLUSTRATION".
 // G('ekg', at, mode='stop'|'restart'|'beat'|'flat', cues=[[kelime]]): stop = atar → rowT[0]'da düzleşir; restart = düz → rowT[0]'da yeniden atar.
 function ekgWave(p) { const g = (c, w) => Math.exp(-(((p - c) / w) ** 2)); return .12 * g(.18, .03) - .14 * g(.3, .008) + 1 * g(.33, .012) - .3 * g(.36, .01) + .24 * g(.56, .05); }
 function gEkg(ctx, o, t) {
   const W = FORMAT.w, y = slotY(o, 'mid'), a = lifeA(o, t); if (a <= 0) return; const RT = o.rowT || [], md = o.mode || 'stop', sw = W * .86, x0 = W / 2 - sw / 2, amp = o.amp || 150, span = 2.6, per = .86;
   const cut = RT[0] != null ? RT[0] : o.t0 + 1.2;
-  const live = tau => md === 'beat' ? true : md === 'flat' ? false : md === 'stop' ? tau < cut : tau >= cut;
+  const back = RT[1] != null ? RT[1] : cut + .7, live = tau => md === 'beat' ? true : md === 'flat' ? false : md === 'stop' ? tau < cut : md === 'shock' ? tau >= back : tau >= cut;
   ctx.save(); ctx.globalAlpha = a; const ap = easeOut(clamp((t - o.t0) / .5));
   ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 2; for (let i = 0; i <= 10; i++) { const xx = x0 + i * sw / 10; ctx.beginPath(); ctx.moveTo(xx, y - amp * 1.3); ctx.lineTo(xx, y + amp * 1.3); ctx.stroke(); }
   for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(x0, y + j * amp * .6); ctx.lineTo(x0 + sw, y + j * amp * .6); ctx.stroke(); }
-  const n = 320, pts = []; for (let i = 0; i <= n; i++) { const f = i / n; if (f > ap) break; const tau = t - span * (1 - f), v = live(tau) ? ekgWave(((tau % per) + per) % per / per) : 0; pts.push([x0 + f * sw, y - v * amp]); }
+  if (o.panel) { ctx.save(); ctx.globalAlpha = a * .62 * ap; rrect(ctx, x0 - 30, y - amp * 1.3 - (o.title ? (o.titleSize ? o.titleSize * 1.5 : 90) : 20), sw + 60, amp * 2.6 + (o.title ? (o.titleSize ? o.titleSize * 1.5 : 90) : 20) + 20, 24); ctx.fillStyle = '#050706'; ctx.fill(); ctx.restore(); }
+  const n = 320, pts = []; for (let i = 0; i <= n; i++) { const f = i / n; if (f > ap) break; const tau = t - span * (1 - f), v = live(tau) ? ekgWave(((tau % per) + per) % per / per) : (md === 'shock' && tau >= cut && tau < cut + .22) ? 1.15 * Math.sin((tau - cut) / .22 * Math.PI * 3) * Math.exp(-(tau - cut) * 9) : 0; pts.push([x0 + f * sw, y - v * amp]); }
   const col = o.color || ACC(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  [[16, hexA(col, .12)], [7, hexA(col, .35)], [3.5, col]].forEach(([lw, c]) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); pts.forEach(([X, Y], i) => i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y)); ctx.stroke(); });
+  const TH = o.thick || 1; [[16, hexA(col, .12)], [7, hexA(col, .35)], [3.5, col]].forEach(([lw, c]) => { ctx.strokeStyle = c; ctx.lineWidth = lw * TH; ctx.beginPath(); pts.forEach(([X, Y], i) => i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y)); ctx.stroke(); });
   if (pts.length) { const [X, Y] = pts[pts.length - 1]; ctx.fillStyle = '#fff'; ctx.shadowColor = col; ctx.shadowBlur = 24; ctx.beginPath(); ctx.arc(X, Y, 9, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; }
-  if (o.title) { ctx.globalAlpha = a * clamp((t - o.t0 - .2) / .4); ctx.font = `600 36px ${MONO}`; ctx.letterSpacing = '7px'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(String(o.title).toUpperCase(), W / 2, y - amp * 1.3 - 46); ctx.letterSpacing = '0px'; ctx.globalAlpha = a; }
-  ctx.font = `600 22px ${MONO}`; ctx.letterSpacing = '4px'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText(o.label || 'ILLUSTRATION', x0 + sw, y + amp * 1.3 + 14); ctx.letterSpacing = '0px';
+  if (o.title) { ctx.globalAlpha = a * clamp((t - o.t0 - .2) / .4); ctx.font = o.titleSize ? `700 ${o.titleSize}px ${COND}` : `600 36px ${MONO}`; ctx.letterSpacing = '7px'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(String(o.title).toUpperCase(), W / 2, y - amp * 1.3 - (o.titleSize ? o.titleSize * .75 : 46)); ctx.letterSpacing = '0px'; ctx.globalAlpha = a; }
+  if (!illusBadge(ctx, o, a)) { ctx.font = `600 22px ${MONO}`; ctx.letterSpacing = '4px'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText(o.label || 'ILLUSTRATION', x0 + sw, y + amp * 1.3 + 14); ctx.letterSpacing = '0px'; }
   ctx.restore();
 }
 // G('icd', at, title='ICD', lines=[...], label='ILLUSTRATION', cues=[[kelime]]): göğüs silueti, köprücük altında küçük cihaz, kalbe giden ince kablo; rowT[0]'da cihazdan kalbe tek altın darbe.
 function heartPath(ctx, s) { ctx.beginPath(); ctx.moveTo(0, s * .32); ctx.bezierCurveTo(-s * .62, -s * .08, -s * .42, -s * .62, 0, -s * .3); ctx.bezierCurveTo(s * .42, -s * .62, s * .62, -s * .08, 0, s * .32); ctx.closePath(); }
 function gIcd(ctx, o, t) {
-  const W = FORMAT.w, y = slotY(o, 'mid'), a = lifeA(o, t); if (a <= 0) return; const ip = t - o.t0, col = ACC(), RT = o.rowT || [], sh = RT[0] != null ? RT[0] : o.t0 + 1.6, cx = W / 2, cy = y + 40;
+  const W = FORMAT.w, y = slotY(o, 'mid'), a = lifeA(o, t); if (a <= 0) return; const ip = t - o.t0, col = ACC(), RT = o.rowT || [], sh = RT[0] != null ? RT[0] : o.t0 + 1.6, cx = W / 2, cy = y + 40, SC_ = o.scale || 1, FS = o.sizes || [46, 30];
   ctx.save(); ctx.globalAlpha = a; const e = easeOut(clamp(ip / .8));
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(SC_, SC_); ctx.translate(-cx, -cy);
   ctx.strokeStyle = `rgba(255,255,255,${.5 * e})`; ctx.lineWidth = 5; ctx.fillStyle = 'rgba(255,255,255,.04)';
   ctx.beginPath(); ctx.arc(cx, cy - 330, 92, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx - 60, cy - 238); ctx.lineTo(cx - 60, cy - 205); ctx.bezierCurveTo(cx - 250, cy - 190, cx - 330, cy - 150, cx - 350, cy - 40); ctx.lineTo(cx - 380, cy + 260); ctx.lineTo(cx + 380, cy + 260); ctx.lineTo(cx + 350, cy - 40); ctx.bezierCurveTo(cx + 330, cy - 150, cx + 250, cy - 190, cx + 60, cy - 205); ctx.lineTo(cx + 60, cy - 238); ctx.fill(); ctx.stroke();
   const hb = 1 + .06 * Math.max(0, Math.sin(t * TAU / .86) ** 16), hx = cx - 40, hy = cy + 40; ctx.save(); ctx.translate(hx, hy); ctx.scale(hb * e, hb * e); heartPath(ctx, 190); ctx.fillStyle = 'rgba(200,16,46,.55)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
   const dx = cx + 170, dy = cy - 120, dp = backOut(clamp((ip - .5) / .4));
   const lu = easeInOut(clamp((ip - .8) / .9)); if (lu > 0) { ctx.strokeStyle = hexA(col, .9); ctx.lineWidth = 4; ctx.beginPath(); for (let k = 0; k <= 30; k++) { const s = lu * k / 30, X = (1 - s) ** 2 * dx + 2 * (1 - s) * s * (cx + 110) + s * s * (hx + 30), Y = (1 - s) ** 2 * dy + 2 * (1 - s) * s * (cy - 20) + s * s * (hy + 10); k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } ctx.stroke(); }
-  if (dp > 0) { ctx.save(); ctx.translate(dx, dy); ctx.scale(dp, dp); ctx.fillStyle = '#1B1F1D'; rrect(ctx, -48, -34, 96, 68, 20); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, 8, 0, TAU); ctx.fill(); ctx.restore(); }
+  if (dp > 0) { ctx.save(); ctx.translate(dx, dy); ctx.scale(dp * (o.dev || 1), dp * (o.dev || 1)); ctx.fillStyle = '#1B1F1D'; rrect(ctx, -48, -34, 96, 68, 20); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, 8, 0, TAU); ctx.fill(); ctx.restore(); }
   const pu = clamp((t - sh) / .7); if (pu > 0 && pu < 1) { const s = easeOut(pu), X = (1 - s) ** 2 * dx + 2 * (1 - s) * s * (cx + 110) + s * s * (hx + 30), Y = (1 - s) ** 2 * dy + 2 * (1 - s) * s * (cy - 20) + s * s * (hy + 10); ctx.fillStyle = '#FFF4D6'; ctx.shadowColor = col; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(X, Y, 14, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; }
   const ring = clamp((t - sh - .6) / .8); if (ring > 0 && ring < 1) { ctx.strokeStyle = hexA(col, .8 * (1 - ring)); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(hx, hy, 80 + 120 * ring, 0, TAU); ctx.stroke(); }
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 16;
-  if (o.title) { ctx.globalAlpha = a * dp; ctx.font = `700 64px ${COND}`; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(String(o.title).toUpperCase(), dx + 70, dy - 6); ctx.textAlign = 'center'; ctx.globalAlpha = a; }
-  (o.lines || []).forEach((ln, i) => { ctx.globalAlpha = a * clamp((ip - .9 - i * .3) / .4); ctx.fillStyle = i ? 'rgba(255,255,255,.8)' : '#fff'; fitFont(ctx, String(ln).toUpperCase(), i ? 600 : 700, i ? 30 : 46, i ? MONO : COND, W * .84); ctx.fillText(String(ln).toUpperCase(), cx, cy + 330 + i * 58); });
-  ctx.globalAlpha = a; ctx.shadowBlur = 0; ctx.font = `600 22px ${MONO}`; ctx.letterSpacing = '4px'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText(o.label || 'ILLUSTRATION', cx + 380, cy + 272); ctx.letterSpacing = '0px';
+  if (o.title) { ctx.globalAlpha = a * dp; ctx.font = `700 ${o.titleSize || 64}px ${COND}`; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(String(o.title).toUpperCase(), dx + 70 * (o.dev || 1), dy - 6); ctx.textAlign = 'center'; ctx.globalAlpha = a; }
+  ctx.restore(); const ty0 = cy + 260 * SC_ + (o.scale ? 90 : 70);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 16;
+  (o.lines || []).forEach((ln, i) => { ctx.globalAlpha = a * clamp((ip - .9 - i * .3) / .4); ctx.fillStyle = i ? (o.sizes ? col : 'rgba(255,255,255,.8)') : '#fff'; fitFont(ctx, String(ln).toUpperCase(), i ? (o.sizes ? 700 : 600) : 700, FS[i ? 1 : 0], i && !o.sizes ? MONO : COND, W * (o.sizes ? .9 : .84)); ctx.fillText(String(ln).toUpperCase(), cx, (o.scale ? ty0 : cy + 330) + i * (o.sizes ? FS[0] * 1.25 : 58)); });
+  ctx.globalAlpha = a; ctx.shadowBlur = 0; if (!illusBadge(ctx, o, a)) { ctx.font = `600 22px ${MONO}`; ctx.letterSpacing = '4px'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText(o.label || 'ILLUSTRATION', cx + 380, cy + 272); ctx.letterSpacing = '0px'; }
   ctx.restore();
 }
-const GKIND = { table: gTable, streak: gStreak, final: gFinal, icons: gIcons, score: gScore, clock: gClock, versus: gVersus, stats: gStats, career: gCareer, timeline: gCareer, trophy: gTrophy, player: gPlayer, tactic: gTactic, transfer: gTransfer, pact: gPact, ekg: gEkg, icd: gIcd };
-const GBOX = { score: [-.065, .085], clock: [-.15, .19], versus: [-.16, .16], stats: [-.2, .2], career: [-.1, .1], timeline: [-.1, .1], trophy: [-.21, .2], player: [-.13, .13], tactic: [-.24, .23], transfer: [-.2, .14], table: [-.23, .2], streak: [-.13, .15], final: [-.21, .21], icons: [-.2, .2], pact: [-.22, .18], ekg: [-.11, .11], icd: [-.24, .24] };
+const GKIND = { table: gTable, streak: gStreak, final: gFinal, icons: gIcons, score: gScore, clock: gClock, versus: gVersus, stats: gStats, career: gCareer, timeline: gCareer, trophy: gTrophy, player: gPlayer, tactic: gTactic, transfer: gTransfer, pact: gPact, ekg: gEkg, icd: gIcd, cpr: gCpr };
+const GBOX = { score: [-.065, .085], clock: [-.15, .19], versus: [-.16, .16], stats: [-.2, .2], career: [-.1, .1], timeline: [-.1, .1], trophy: [-.21, .2], player: [-.13, .13], tactic: [-.24, .23], transfer: [-.2, .14], table: [-.23, .2], streak: [-.13, .15], final: [-.21, .21], icons: [-.2, .2], pact: [-.22, .18], ekg: [-.11, .11], icd: [-.24, .24], cpr: [-.24, .3] };
 const SDRAW = { k: kText, num: nText, lt: lowerThird, g: (ctx, o, t, sc) => { const b = GBOX[o.kind] || [-.15, .15], y = slotY(o, o.kind === 'score' ? 'score' : 'mid'); if (lifeA(o, t) > 0) occ(FORMAT.w * .05, y + b[0] * FORMAT.h, FORMAT.w * .95, y + b[1] * FORMAT.h);
   (GKIND[o.kind] || (() => WARN.add('bilinmeyen grafik: ' + o.kind)))(ctx, o, t, sc); } };
 
