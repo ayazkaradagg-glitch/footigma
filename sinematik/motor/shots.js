@@ -610,8 +610,26 @@ function gIcd(ctx, o, t) {
   ctx.globalAlpha = a; ctx.shadowBlur = 0; if (!illusBadge(ctx, o, a)) { ctx.font = `600 22px ${MONO}`; ctx.letterSpacing = '4px'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText(o.label || 'ILLUSTRATION', cx + 380, cy + 272); ctx.letterSpacing = '0px'; }
   ctx.restore();
 }
-const GKIND = { table: gTable, streak: gStreak, final: gFinal, icons: gIcons, score: gScore, clock: gClock, versus: gVersus, stats: gStats, career: gCareer, timeline: gCareer, trophy: gTrophy, player: gPlayer, tactic: gTactic, transfer: gTransfer, pact: gPact, ekg: gEkg, icd: gIcd, cpr: gCpr };
-const GBOX = { score: [-.065, .085], clock: [-.15, .19], versus: [-.16, .16], stats: [-.2, .2], career: [-.1, .1], timeline: [-.1, .1], trophy: [-.21, .2], player: [-.13, .13], tactic: [-.24, .23], transfer: [-.2, .14], table: [-.23, .2], streak: [-.13, .15], final: [-.21, .21], icons: [-.2, .2], pact: [-.22, .18], ekg: [-.11, .11], icd: [-.24, .24], cpr: [-.24, .3] };
+// v1.4.4 ek: disiplin kararı kartı (temsilî). G('ruling', at, head=, date=, items=[...], stamp='BANNED', badge='ILLUSTRATION', cues=[[kelime], ...])
+// Okunacak madde metni yok (yalnız gri satırlar); maddeler rowT[i]'de (söylendiği an) sırayla gelir, damga rowT[items.length]'te iner. Sarsıntı/flaş yok.
+function gRuling(ctx, o, t) {
+  const W = FORMAT.w, a = lifeA(o, t); if (a <= 0) return; const y = slotY(o, 'mid'), IT = o.items || [], RT = o.rowT || [], col = ACC(), ip = t - o.t0, cw = W * .86, chh = 300 + IT.length * 118, x0 = (W - cw) / 2, y0 = y - chh / 2;
+  ctx.save(); ctx.globalAlpha = a * easeOut(clamp(ip / .4)); const e = easeOut(clamp(ip / .6));
+  ctx.save(); ctx.translate(0, 40 * (1 - e)); ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = 40; ctx.fillStyle = 'rgba(14,16,15,.9)'; rrect(ctx, x0, y0, cw, chh, 22); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = hexA(col, .7); ctx.lineWidth = 3; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.font = `600 ${o.headSize || 34}px ${MONO}`; ctx.letterSpacing = '5px'; fitFont(ctx, String(o.head || '').toUpperCase(), 600, o.headSize || 34, MONO, cw * .9); ctx.fillText(String(o.head || '').toUpperCase(), W / 2, y0 + 62);
+  if (o.date) { ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = `600 30px ${MONO}`; ctx.fillText(String(o.date).toUpperCase(), W / 2, y0 + 110); } ctx.letterSpacing = '0px';
+  ctx.strokeStyle = hexA(col, .45); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0 + 40, y0 + 145); ctx.lineTo(x0 + cw - 40, y0 + 145); ctx.stroke();
+  [.92, .78, .86].forEach((f, i) => { const lw = (cw - 120) * f * easeOut(clamp((ip - .15 - i * .08) / .5)); ctx.fillStyle = 'rgba(255,255,255,.16)'; rrect(ctx, x0 + 60, y0 + 175 + i * 30, lw, 12, 6); ctx.fill(); });
+  IT.forEach((it, i) => { const at = RT[i] != null ? RT[i] : o.t0 + .5 + i * .6, p = easeOut(clamp((t - at + .1) / .35)); if (p <= 0) return; const yy = y0 + 300 + i * 118;
+    ctx.globalAlpha = a * p; ctx.fillStyle = col; ctx.fillRect(x0 + 56, yy - 34, 10, 68); ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; fitFont(ctx, String(it).toUpperCase(), 700, o.size || 76, COND, cw - 150); ctx.fillText(String(it).toUpperCase(), x0 + 92 - 30 * (1 - p), yy + 3); });
+  ctx.restore();
+  const st = RT[IT.length]; if (o.stamp && st != null) { const p = clamp((t - st) / .3); if (p > 0) { const sc = lerp(1.5, 1, easeOut(p)); ctx.save(); ctx.globalAlpha = a * Math.min(1, p * 1.5) * .92; ctx.translate(x0 + cw - 190, y0 + chh - 70); ctx.rotate(-.14); ctx.scale(sc, sc);
+    ctx.strokeStyle = o.stampColor || '#C8102E'; ctx.lineWidth = 7; rrect(ctx, -165, -52, 330, 104, 10); ctx.stroke(); ctx.lineWidth = 2.5; rrect(ctx, -152, -40, 304, 80, 6); ctx.stroke(); ctx.fillStyle = o.stampColor || '#C8102E'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; fitFont(ctx, String(o.stamp).toUpperCase(), 700, 64, COND, 280); ctx.letterSpacing = '6px'; ctx.fillText(String(o.stamp).toUpperCase(), 0, 4); ctx.letterSpacing = '0px'; ctx.restore(); } }
+  if (o.badge) illusBadge(ctx, o, a);
+  ctx.restore();
+}
+const GKIND = { table: gTable, streak: gStreak, final: gFinal, icons: gIcons, score: gScore, clock: gClock, versus: gVersus, stats: gStats, career: gCareer, timeline: gCareer, trophy: gTrophy, player: gPlayer, tactic: gTactic, transfer: gTransfer, pact: gPact, ekg: gEkg, icd: gIcd, cpr: gCpr, ruling: gRuling };
+const GBOX = { score: [-.065, .085], clock: [-.15, .19], versus: [-.16, .16], stats: [-.2, .2], career: [-.1, .1], timeline: [-.1, .1], trophy: [-.21, .2], player: [-.13, .13], tactic: [-.24, .23], transfer: [-.2, .14], table: [-.23, .2], streak: [-.13, .15], final: [-.21, .21], icons: [-.2, .2], pact: [-.22, .18], ekg: [-.11, .11], icd: [-.24, .24], cpr: [-.24, .3], ruling: [-.2, .2] };
 const SDRAW = { k: kText, num: nText, lt: lowerThird, g: (ctx, o, t, sc) => { const b = GBOX[o.kind] || [-.15, .15], y = slotY(o, o.kind === 'score' ? 'score' : 'mid'); if (lifeA(o, t) > 0) occ(FORMAT.w * .05, y + b[0] * FORMAT.h, FORMAT.w * .95, y + b[1] * FORMAT.h);
   (GKIND[o.kind] || (() => WARN.add('bilinmeyen grafik: ' + o.kind)))(ctx, o, t, sc); } };
 
