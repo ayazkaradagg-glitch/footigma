@@ -31,8 +31,8 @@ IMGINFO = {
     'trophy': 'Luis Suárez lifting the Champions League trophy, Barcelona, Olympiastadion, Berlin, 6 June 2015; less than a year after Natal he was lifting the trophy',
 }
 G_URU = {'brightness': .98, 'contrast': 1.08, 'saturate': .85, 'sepia': 0, 'tint': 'rgba(60,110,160,.08)'}     # Uruguay açık mavi
-G_TENSE = {'brightness': .82, 'contrast': 1.14, 'saturate': .62, 'sepia': 0, 'tint': 'rgba(8,14,30,.24)'}     # 2014 olay: koyu, gergin (İtalya laciverti)
-G_BAN = {'brightness': .66, 'contrast': 1.16, 'saturate': .45, 'sepia': 0, 'tint': 'rgba(30,4,6,.3)'}          # ceza: siyah + kırmızı
+G_TENSE = {'brightness': .9, 'contrast': 1.14, 'saturate': .62, 'sepia': 0, 'tint': 'rgba(8,14,30,.24)'}     # 2014 olay: koyu, gergin (İtalya laciverti)
+G_BAN = {'brightness': .74, 'contrast': 1.16, 'saturate': .45, 'sepia': 0, 'tint': 'rgba(30,4,6,.3)'}          # ceza: siyah + kırmızı
 G_SPOT = {'brightness': 1.04, 'contrast': 1.1, 'saturate': .7, 'sepia': 0, 'tint': 'rgba(8,14,30,.14)'}      # spotlight sahneleri: ışık zaten çevreyi karartıyor
 G_BARCA = {'brightness': 1.08, 'contrast': 1.1, 'saturate': 1.16, 'sepia': 0, 'tint': 'rgba(165,0,68,.06)'}   # Barcelona: canlı blaugrana
 
@@ -42,7 +42,7 @@ SH('full', 'Luis Suárez bit', img='hook', imgs=['teeth'], cuts=['And'], foci={'
     K('first', 'NOT THE\n*FIRST TIME*', 140, style='rise', slot='top'),
 ])
 SH('pan', 'He had just scored', img='lfc', move='right', focus=[.45, .35], grade=G_URU, fx='none', tr='fade', items=[
-    N('31', 0, 31, sub='PREMIER LEAGUE GOALS · LIVERPOOL', size=230, y=.56),
+    N('31', 0, 31, sub='PREMIER LEAGUE GOALS · LIVERPOOL', size=230, y=.44),
 ])
 SH('full', 'On 24 June 2014', img='natal', move='in', kb=.03, focus=[.5, .75], grade=G_TENSE, fx='none', tr='fade', colors=[URU, ITA], items=[
     K('24 June', '24 JUNE\n*2014*', 150, style='rise', slot='top', until='Uruguay'),
@@ -79,9 +79,9 @@ SH('spotlight', 'By then', img='barca', imgs=['debut'], cuts=['He debuted'], foc
     G('transfer', 'Barcelona', frm='Liverpool', to='Barcelona', colors=['#C8102E', BAR_R], y=.88, until='He debuted'),
     LT('Real', 'BERNABÉU', sub='EL CLÁSICO · DEBUT'),
 ])
-SH('pan', 'With Messi and Neymar', img='msn', imgs=['berlin'], cuts=['he scored'], foci={'berlin': [.45, .35]}, move='right', focus=[.5, .3], grade=G_BARCA, tr='fade', colors=[BAR_R, BAR_B], items=[
+SH('parallax', 'With Messi and Neymar', img='msn', imgs=['berlin'], cuts=['he scored'], foci={'berlin': [.45, .35]}, move='in', kb=.02, card=1.1, focus=[.5, .3], grade=G_BARCA, tr='fade', colors=[BAR_R, BAR_B], items=[
     LT('Messi', 'MESSI · SUÁREZ · NEYMAR', sub='BARCELONA', until='scored'),
-    LT('final', 'CHAMPIONS LEAGUE FINAL', sub='JUVENTUS v BARCELONA'),
+    LT('final', 'OLYMPIASTADION', sub='JUVENTUS v BARCELONA'),
 ])
 SH('full', 'Less than a year', img='trophy', move='in', kb=.03, focus=[.4, .3], grade=G_BARCA, tr='fade', colors=[BAR_R, BAR_B], items=[
     G('icons', 'Less', items=[['cup', 'LA LIGA', ''], ['cup', 'COPA DEL REY', ''], ['cup', 'CHAMPIONS LEAGUE', '']], y=.88),
