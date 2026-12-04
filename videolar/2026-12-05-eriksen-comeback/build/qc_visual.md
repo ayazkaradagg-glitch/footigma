@@ -1,8 +1,6 @@
 # Görsel kalite kontrolü: UYARI
 
 ## 1. Ölçülen (otomatik, kesin)
-- Uyarı: karanlık kareler: %11 (uyarı eşiği %10)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (10.3 sn)
 - Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (13.2 sn)
 - Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (13.3 sn)
 - Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (13.4 sn)
@@ -54,54 +52,57 @@
 - Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (47.4 sn)
 - Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (47.5 sn)
 - Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (47.6 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (51.2 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (51.3 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (51.4 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (51.5 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (51.6 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (51.7 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (51.8 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (51.9 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (52.0 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (52.1 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (52.2 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (52.3 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (52.4 sn)
 - Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (58.0 sn)
 - Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (58.1 sn)
 - Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (58.2 sn)
 - Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (58.3 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (64.6 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (64.7 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (64.8 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (64.9 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (65.0 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (65.1 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (65.2 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (65.3 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (65.4 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (65.5 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (65.6 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (65.7 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (65.8 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (65.9 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (7.8 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (7.9 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (8.0 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (8.1 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (8.2 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (8.3 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (8.4 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (8.5 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (8.6 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (8.7 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (8.8 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (8.9 sn)
-- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (9.0 sn)
-- ortalama parlaklık (0-255): 58.0  (v1.1 İstanbul videosu: 35; hedef >= 55)
-- anahtar anlar: 24.0s, 48.9s; spotlight sahnesi: 0
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (62.6 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (62.7 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (62.8 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (62.9 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (63.0 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (63.1 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (63.2 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (63.3 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (63.4 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (63.5 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (63.6 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (63.7 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (63.8 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (63.9 sn)
+- Uyarı: motor: altyazı yerleşecek boş alan bulamadı, en az çakışan yuva (64.0 sn)
+- Uyarı: motor: düşük çözünürlüklü görsel tam ekranda: hook2
+- Uyarı: motor: düşük çözünürlüklü görsel tam ekranda: ned_on
+- ortalama parlaklık (0-255): 58.2  (v1.1 İstanbul videosu: 35; hedef >= 55)
+- anahtar anlar: 24.0s, 48.9s; spotlight sahnesi: 1
 - kapanış (slogan + soru + logo): 3.7 sn
-- kompozisyon dağılımı: full=3, pan=5, parallax=4, type=2
+- kompozisyon dağılımı: full=4, pan=5, parallax=3, spotlight=1, type=2
 - altyazı bölgesi: yükseklik %68-%79, genişlik %8-%86 (Instagram/TikTok/Shorts arayüz güvenli alanı içinde)
-- ses yüksekliği: -14.5 LUFS, gerçek tepe -1.2 dBFS
+- ses yüksekliği: -14.5 LUFS, gerçek tepe -1.1 dBFS
 - altyazı senkronu: 3/184 kelime ara değerle zamanlandı
-- süre 74.8 sn, 1080x1920, sahne 14, zirve 1
+- süre 74.8 sn, 1080x1920, sahne 15, zirve 1
 
 ## 2. Claude görsel değerlendirmesi (ölçüm DEĞİLDİR)
 Claude `build/qc_sheet.jpg` ve birkaç tam kareye bakarak doldurur; bu bölüm teknik sonuç gibi raporlanmaz.
-- İlk 3 saniyenin etkisi: güçlü. İlk karede Euro 2020 formalı net yakın portre + THE DAY FOOTBALL / STOOD STILL (kapak ilk 2 kareye gömülü); 3,8 sn'de vaadin cevabı (Hollanda maçında şut + BACK FOR DENMARK).
-- Görsel çeşitlilik ve ekran kullanımı: 19 farklı gerçek fotoğraf, aynı fotoğraf tekrarı yok; kompozisyonlar art arda tekrar etmiyor. Brentford ve final sahnelerinde parallax önplanı küçük kalıyor, ekranın üst/alt üçte biri bulanık arka plan.
-- Sinematik atmosfer / profil farkı: üç aşama renkte belirgin: koyu, düşük doygunluk (kriz) → sıcak altın (dönüş mücadelesi) → canlı kırmızı-beyaz, ışık huzmeli climax. Kriz bölümünde flaş/sarsıntı/glitch/parçacık yok.
-- Animasyon kalitesi: 43' saati ve düzleşen EKG net ve sade; koruma çemberi şeması okunur; ICD şeması anlaşılır. Zayıf yan: "One shock brought him back" anında yeniden atan EKG kalabalık taraftar fotoğrafının altında soluk kalıyor.
-- Altyazı okunabilirliği (telefon): okunur; motor 83 karede altyazıyı "en az çakışan yuvaya" koydu (Ajax sembolleri, kariyer çizelgesi, transfer rotası, isim bantlarıyla yakın), gözle bakılan karelerde yazı üst üste binmiyor.
-- Kurgu temposu: sakin başlangıç, kriz bölümünde yavaş, climax'ta ~1,5 sn kesmeler; 74,8 sn biraz uzun ama istenen 60-75 aralığında.
-- Doğru kişi / dönem / filigran: kişiler doğru (Eriksen, Kjær, Mæhle), formalar dönemine uygun (Ajax Aegon, Inter Pirelli 2020-21, Brentford 2021-22, Danimarka Euro 2020 ve Mart 2022 beyaz forması Ukrayna rozetiyle, United 2022-23). Görünür filigran/TV künyesi yok. Not: soru sahnesindeki Belçika pankartı (17 Haziran) ve final sahnesindeki Parken pankartı (29 Mart 2022) anlatılan andan birkaç gün sonra; ikisi de zamansız cümlelerde (soru / final repliği) kullanıldı.
-- Marka kullanımı: FOOTIGMA altını vurgu ve altyazıda, sol üstte logo, kapanış kartı 3,7 sn.
-- Sonuç (yayınlanabilir mi): deneme olarak iyi; zayıf noktalar: climax'taki "BACK" anında yumruk karesinin yakın kadrajı yüzü üstten kesiyor (sakal + forma görünüyor), yeniden atan EKG soluk. İki render turu doldu; bunlar bir sonraki turda düzeltilmeli.
+- İlk 3 saniyenin etkisi: İlk karede net yüz (12 Haziran 2021, Finlandiya maçı) + THE DAY FOOTBALL / STOOD STILL; başlık yüzün altında, okunur. Güçlü.
+- Görsel çeşitlilik ve ekran kullanımı: 25 farklı gerçek fotoğraf, tekrar yok; kulüpler söylendiği an değişiyor. Zayıf nokta: koruma duvarı karesi geniş-yatay olduğundan kart olarak üst-ortada, alt yarı yumuşatılmış zemin (boşluk hissi var).
+- Sinematik atmosfer / profil farkı: Üç aşama net: karanlık-sakin kriz (flaşsız), sıcak altın umut, parlak kırmızı-beyaz climax.
+- Animasyon kalitesi: CPR şeması (ritmik bası, ped + tek darbe) ve büyük ICD şeması öncekinden çok daha okunur; EKG kalın ve doktor sahnesinde koyu panel üstünde. MEDICAL ILLUSTRATION rozeti tüm animasyonlarda görünür.
+- Altyazı okunabilirliği (telefon): Genelde iyi; 62,6-64,0 sn'de altyazı dev BACK yazısının üstüne biniyor ve 13 sn civarında LT ile yer arıyor (motor uyarısı, 83 kare). Boesen atfı 38 px ama kalabalık zemin üstünde orta kontrastlı.
+- Kurgu temposu: Kesmeler kelimeye oturuyor (Ajax/Tottenham/Inter, climax 6 kare). Climax'ta ana gol sevinci karesi ~1,2 sn — anlatım süresiyle sınırlı.
+- Doğru kişi / dönem / filigran: Formalar dönemle uyumlu (Ajax Aegon, Spurs AIA, Inter Pirelli, Brentford Hollywoodbets, DBU 2022 beyaz). TV/filigranlı kare yok. hook2 ve ned_on düşük çözünürlüklü (motor uyarısı), hafif yumuşak.
+- Marka kullanımı: FOOTIGMA logosu, altın vurgu, kapanış kartı (3,7 sn) yerinde.
+- Sonuç (yayınlanabilir mi): Deneme olarak yayınlanabilir kalitede (ölçüm: UYARI, başarısızlık yok). Kalan zayıflıklar: duvar sahnesinin alt yarısı, 63 sn'deki altyazı/BACK çakışması.
